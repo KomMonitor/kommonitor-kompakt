@@ -1,0 +1,153 @@
+<section class="overview">
+  <div class="search-zone">
+    <h1>Welche Frage haben Sie?</h1>
+    <p class="intro">Entdecken Sie Fragen nach Themenfeldern.</p>
+
+    @if (auth.signedIn() && auth.canEdit()) {
+      <aside class="management-entry" aria-label="Themenansichten verwalten">
+        <div>
+          <h2>Themenansichten verwalten</h2>
+          <p>Fragen zusammenstellen, bearbeiten und veröffentlichen.</p>
+        </div>
+        <a class="knopf" routerLink="/redaktion">Zur Themenverwaltung</a>
+      </aside>
+    }
+
+    <label class="search">
+      <span>Themen durchsuchen</span>
+      <input
+        #searchInput
+        type="search"
+        [value]="suche()"
+        (input)="suche.set($any($event.target).value)"
+        placeholder="Stichwort, Frage oder Indikator"
+      />
+    </label>
+
+    @if (facetGroups().length) {
+      <div class="filter-bar" #filterBar>
+        <div class="facets">
+          @for (group of facetGroups(); track group.key) {
+            <div class="facet-group">
+              <button
+                type="button"
+                class="facet-trigger"
+                [id]="'facet-trigger-' + group.key"
+                [class.gewaehlt]="group.selected.size > 0"
+                [attr.aria-expanded]="openFacet() === group.key"
+                [attr.aria-controls]="'facet-panel-' + group.key"
+                (click)="togglePanel(group.key)"
+              >
+                <span>{{ group.label }}</span>
+                @if (group.selected.size) {
+                  <span
+                    class="selection-count"
+                    [attr.aria-label]="group.selected.size + ' ausgewählt'"
+                    >{{ group.selected.size }}</span
+                  >
+                }
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+              <fieldset
+                class="facet-panel"
+                [id]="'facet-panel-' + group.key"
+                [hidden]="openFacet() !== group.key"
+              >
+                <legend>{{ group.label }}</legend>
+                @for (f of group.options; track f.value) {
+                  <button
+                    type="button"
+                    class="chip"
+                    [class.gewaehlt]="isChosen(group.selected, f.value)"
+                    [attr.aria-pressed]="isChosen(group.selected, f.value)"
+                    [attr.aria-label]="f.value + ', ' + f.count + ' Ansichten'"
+                    (click)="toggleFacet(group.key, f.value)"
+                  >
+                    <span>{{ f.value }}</span> <span class="count">{{ f.count }}</span>
+                  </button>
+                }
+              </fieldset>
+            </div>
+          }
+        </div>
+        @if (activeFilters()) {
+          <div class="selected-filters" aria-label="Aktive Filter">
+            @for (group of facetGroups(); track group.key) {
+              @for (value of group.selected; track value) {
+                <button
+                  type="button"
+                  class="selected-filter"
+                  [attr.aria-label]="group.label + ' ' + value + ' entfernen'"
+                  (click)="removeFacet(group.key, value)"
+                >
+                  {{ value }} <span class="remove-mark" aria-hidden="true"></span>
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+    @if (hasRestrictions()) {
+      <button type="button" class="zuruecksetzen" (click)="clearFilters()">
+        Suche und Filter zurücksetzen
+      </button>
+    }
+  </div>
+
+  <p
+    class="facet-status"
+    [class.visually-hidden]="!loading() && !loadFailed() && filtered().length > 0"
+    role="status"
+    aria-atomic="true"
+  >
+    {{ resultStatus() }}
+  </p>
+  <p class="load-error" role="alert" aria-atomic="true">
+    @if (loadFailed() && !loading()) {
+      Die Themenansichten konnten nicht geladen werden. Versuchen Sie es erneut.
+    }
+  </p>
+  @if (loadFailed()) {
+    <button
+      #retryButton
+      type="button"
+      class="retry"
+      [attr.aria-disabled]="loading()"
+      (click)="loadCatalog()"
+    >
+      Erneut laden
+    </button>
+  }
+
+  @if (!loading() && !loadFailed() && filtered().length) {
+    @for (g of groups(); track g.topicField) {
+      <section class="topic-field">
+        <h2>
+          {{ g.topicField }}
+          <span class="count">{{ g.views.length }}</span>
+        </h2>
+        <ul class="cards">
+          @for (a of g.views; track a.id) {
+            <li class="map">
+              <h3>
+                <a [routerLink]="['/ansicht', a.id]">{{ a.question }}</a>
+              </h3>
+              <p class="teaser">{{ a.teaser }}</p>
+              <div class="card-preview">
+                @defer (on viewport) {
+                  <app-topic-map-preview [view]="a" />
+                } @placeholder {
+                  <p class="preview-placeholder">Kartenvorschau</p>
+                }
+              </div>
+              <a class="knopf" [routerLink]="['/ansicht', a.id]"> Ansicht öffnen </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+
+  <p class="demo-note">Die Demo enthält Beispiele, die noch nicht fachlich abgestimmt sind.</p>
+</section>

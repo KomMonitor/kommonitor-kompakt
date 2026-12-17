@@ -1,0 +1,28 @@
+# Abhängigkeiten und Bauergebnisse
+node_modules/
+/public/build-info.json
+dist/
+/tmp
+/out-tsc
+/bazel-out
+
+# Zwischenspeicher der Werkzeuge, maschinenabhängig
+.angular/
+.nx/cache
+.nx/workspace-data
+/.sass-cache
+/connect.lock
+
+# Testergebnisse
+/coverage
+/libpeerconnection.log
+*.log
+testem.log
+/typings
+
+# Betriebssystem und Editoren
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

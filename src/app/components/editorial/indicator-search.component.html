@@ -1,0 +1,92 @@
+<label [for]="fieldId()">{{ label() }}</label>
+<div class="search">
+  <input
+    #searchInput
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    [id]="fieldId()"
+    [value]="text()"
+    [placeholder]="placeholder()"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="expanded() ? fieldId() + '-list' : null"
+    [attr.aria-activedescendant]="activeId()"
+    [attr.aria-describedby]="
+      note() && error()
+        ? fieldId() + '-hint ' + fieldId() + '-error'
+        : note()
+          ? fieldId() + '-hint'
+          : error()
+            ? fieldId() + '-error'
+            : null
+    "
+    [attr.aria-invalid]="error() ? 'true' : null"
+    (input)="search($any($event.target).value)"
+    (focus)="open.set(true)"
+    (click)="open.set(true)"
+    (blur)="dismiss()"
+    (keydown)="keydown($event)"
+  />
+  @if (expanded()) {
+    <div
+      #suggestionList
+      class="suggestions"
+      popover="manual"
+      [class.scrollable]="suggestions().length > 5"
+      role="listbox"
+      [id]="fieldId() + '-list'"
+      [attr.aria-label]="label()"
+    >
+      @if (!suggestions().length) {
+        <div class="empty-option" role="option" aria-disabled="true" aria-selected="false">
+          {{ emptyMessage() }}
+        </div>
+      }
+      @for (indicator of suggestions(); track indicator.id; let index = $index) {
+        <button
+          type="button"
+          role="option"
+          tabindex="-1"
+          [id]="fieldId() + '-option-' + index"
+          [attr.aria-selected]="active() === index"
+          [attr.aria-disabled]="unavailable(indicator) ? 'true' : null"
+          (pointerdown)="$event.preventDefault()"
+          (click)="choose(indicator)"
+        >
+          {{ indicator.name }} ({{ indicator.unit || 'ohne Einheit' }})
+          @if (topicNames().get(indicator.topicId ?? ''); as topic) {
+            <span class="option-detail">{{ topic }}</span>
+          }
+          @if (unavailable(indicator); as reason) {
+            <span class="option-detail">Nicht auswählbar. {{ reason }}</span>
+          }
+          @if (repeatedNames().has(indicator.name)) {
+            <span class="option-detail">Kennung {{ indicator.id }}</span>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>
+@if (selection(); as selected) {
+  <small
+    >Gewählt {{ selected.name }} ({{ selected.unit || 'ohne Einheit' }})
+    @if (repeatedNames().has(selected.name)) {
+      , Kennung {{ selected.id }}
+    }
+  </small>
+}
+@if (note()) {
+  <small [id]="fieldId() + '-hint'">{{ note() }}</small>
+}
+<span class="visually-hidden" role="status">
+  @if (expanded()) {
+    @if (suggestions().length) {
+      {{ suggestions().length }} Vorschläge. Mit Pfeiltasten auswählen und mit Enter übernehmen.
+    } @else {
+      {{ emptyMessage() }}
+    }
+  }
+</span>

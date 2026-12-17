@@ -1,0 +1,115 @@
+﻿<section aria-label="Indikatorauswahl">
+  <ng-container *ngTemplateOutlet="search" />
+  @if (entries().length) {
+    <ul class="selected-indicators" aria-label="Gewählte Indikatoren">
+      @for (entry of entries(); track entry.key) {
+        <ng-container *ngTemplateOutlet="selectedEntry; context: { $implicit: entry }" />
+      }
+    </ul>
+  } @else {
+    <p class="empty">Noch keine Indikatoren gewählt.</p>
+  }
+  <ng-content />
+</section>
+<ng-template #search>
+  @if (topicField()) {
+    <p class="purpose" role="status">
+      Suchbereich
+      {{ allTopics() ? 'Alle Themenfelder' : topicField() + ' einschließlich Unterthemen' }}
+    </p>
+    <button type="button" (click)="allTopics.set(!allTopics())">
+      {{ allTopics() ? 'Im gewählten Themenfeld suchen' : 'Alle Themenfelder durchsuchen' }}
+    </button>
+  }
+  @if (leadEntry() && companionBlocked(); as reason) {
+    <p class="unavailable" role="status">{{ reason }}</p>
+  }
+  <app-indicator-search
+    fieldId="leit"
+    [label]="leadEntry() ? 'Weiteren Indikator hinzufügen' : 'Hauptindikator auswählen'"
+    [placeholder]="
+      leadEntry() ? 'Weiteren Indikator suchen oder auswählen' : 'Indikator suchen oder auswählen'
+    "
+    [indicators]="indicators()"
+    [topics]="topics()"
+    [topicIds]="searchScope()"
+    [spatialLevels]="spatialLevels()"
+    [spatialLevel]="leadEntry() ? spatialLevel() : undefined"
+    [year]="leadEntry() ? year() : undefined"
+    [blockedReason]="leadEntry() ? companionBlocked() : null"
+    [excludedIds]="excludedIds()"
+    [error]="error()"
+    [addMode]="true"
+    [resetKey]="resetKey()"
+    (selectionChange)="selectionChange.emit($event)"
+  />
+  @if (error(); as problem) {
+    <small class="field-error-text" id="leit-error">{{ problem }}</small>
+  }
+</ng-template>
+<ng-template #selectedEntry let-entry>
+  <li
+    [attr.aria-label]="
+      entry.key === leadSelectionKey() ? 'Hauptindikator' : 'Ergänzender Indikator'
+    "
+  >
+    <div class="indicator-content">
+      <strong class="indicator-name">{{ entry.name }}</strong>
+      <span class="context">{{
+        entry.key === leadSelectionKey()
+          ? 'Hauptindikator für Karte und Gebietsvergleich'
+          : 'Ergänzender Indikator'
+      }}</span>
+      @if (entry.indicator; as indicator) {
+        @if (indicator.unit) {
+          <span class="context">{{ indicator.unit }}</span>
+        }
+        @if (entry.topic) {
+          <span class="context">{{ entry.topic }}</span>
+        }
+        @if (entry.outsideTopic) {
+          <p class="unavailable">Außerhalb des gewählten Themenfelds. Auswahl bleibt erhalten.</p>
+        }
+        @if (entry.unavailable) {
+          <p class="unavailable">{{ entry.unavailable }}. Auswahl prüfen oder entfernen.</p>
+        }
+        @if (indicator.categories?.length) {
+          <p class="categorical">Klassenstufen, keine Messwerte</p>
+        }
+        @if (entry.fields.length) {
+          <details>
+            <summary>
+              Fachliche Angaben<span class="visually-hidden"> zu {{ entry.name }}</span>
+            </summary>
+            <dl>
+              @for (field of entry.fields; track field.label) {
+                <dt>{{ field.label }}</dt>
+                <dd>{{ field.text }}</dd>
+              }
+            </dl>
+          </details>
+        }
+      } @else {
+        <p class="unavailable">Im aktuellen Katalog nicht verfügbar</p>
+      }
+    </div>
+    <button
+      type="button"
+      class="remove-indicator gefahr icon-button"
+      [attr.aria-label]="entry.name + ' entfernen'"
+      (click)="remove.emit(entry.index)"
+    >
+      <svg
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+      </svg>
+    </button>
+  </li>
+</ng-template>

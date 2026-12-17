@@ -1,0 +1,21 @@
+@use './segmented-choice';
+
+:host {
+  display: block;
+}
+fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+@include segmented-choice.choice(repeat(2, minmax(0, 1fr)), 48px);
+fieldset:disabled label {
+  opacity: 0.6;
+  cursor: default;
+}
