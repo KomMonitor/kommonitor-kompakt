@@ -1,0 +1,164 @@
+/* The surrounding grid sets the width. A tile-specific minimum can overflow its column
+   and cover a neighboring tile. */
+:host {
+  display: block;
+  width: fit-content;
+  max-width: min(100%, 24rem);
+  min-width: 0;
+}
+:host(.glance-item) {
+  display: grid;
+  width: 100%;
+}
+
+.tile {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--text-muted);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  font-family: var(--custom-font-family);
+  overflow-wrap: anywhere;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+  margin-bottom: 0.15rem;
+}
+.label > span {
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+// A discretionary hyphen for the product term also works without a German dictionary.
+// Generated content keeps the original title intact for PDF extraction.
+.compound-break::after {
+  content: '\00ad';
+}
+
+.value {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.number-big {
+  white-space: nowrap;
+  font-size: 2.4rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+.unit {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+/* Show the type of measure directly below the value to give it context. */
+.kind {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.rating {
+  margin: 0.55rem 0 0;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.sign {
+  font-size: 1rem;
+}
+.level-name {
+  font-weight: 600;
+}
+
+/* The value range lets readers verify the assessment. */
+.range {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.reference {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Supporting figures use the same tile with less visual emphasis. */
+.tile.compact {
+  padding: 0.5rem 0.75rem;
+}
+.tile.compact .number-big {
+  font-size: 1.6rem;
+}
+
+/* Color reinforces the written assessment. */
+.level-good {
+  border-left-color: var(--good);
+}
+.level-good .rating {
+  color: var(--good);
+}
+.level-medium {
+  border-left-color: var(--medium);
+}
+.level-medium .rating {
+  color: var(--medium);
+}
+.level-poor {
+  border-left-color: var(--poor);
+}
+.level-poor .rating {
+  color: var(--poor);
+}
+
+/* Overview figures retain the same assessment, with a clearer visual anchor.
+   Unrated figures carry the product colour, so they never read as a rating. */
+.tile.glance {
+  --glance-accent: var(--kommonitor-text);
+  height: auto;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  border-left: 4px solid var(--glance-accent);
+  background: color-mix(in srgb, var(--glance-accent) 7%, var(--surface));
+}
+.tile.glance.level-good {
+  --glance-accent: var(--good);
+}
+.tile.glance.level-medium {
+  --glance-accent: var(--medium);
+}
+.tile.glance.level-poor {
+  --glance-accent: var(--poor);
+}
+.tile.glance .rating {
+  color: var(--glance-accent);
+}
+
+.tile.glance .number-big {
+  font-size: 30px;
+}
+.tile.glance .unit {
+  font-size: 14px;
+}
+.tile.glance .kind,
+.tile.glance .reference {
+  font-size: 12px;
+}
