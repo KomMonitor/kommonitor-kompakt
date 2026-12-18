@@ -1,0 +1,138 @@
+<section class="timeseries">
+  <div class="indicator-heading">
+    <div>
+      <h3 class="block-subtitle">{{ dataset().indicator.name }}</h3>
+      <p class="reference">{{ series()?.area?.name }}, in {{ dataset().indicator.unit }}</p>
+    </div>
+    <ng-content select="app-info-hint" />
+  </div>
+
+  @if (categorical()) {
+    <p class="empty">Für Stufen ist kein Zahlenverlauf verfügbar.</p>
+  } @else if (punkte().length === 0) {
+    <p class="empty">Für dieses Gebiet liegen keine Werte vor.</p>
+  } @else {
+    <div class="chart">
+      <svg
+        #figure
+        [attr.viewBox]="'0 0 ' + width + ' ' + hoehe"
+        role="group"
+        [attr.aria-label]="description()"
+        class="figure"
+        (pointermove)="pointAt($event)"
+        (pointerup)="pointAt($event)"
+        (pointerleave)="leavePoint($event)"
+        (pointercancel)="closePoint()"
+      >
+        <line
+          [attr.x1]="achseLinks()"
+          [attr.y1]="axisTop()"
+          [attr.x2]="achseLinks()"
+          [attr.y2]="axisBottom()"
+          class="axis"
+        />
+        <line
+          [attr.x1]="achseLinks()"
+          [attr.y1]="axisBottom()"
+          [attr.x2]="width - 16"
+          [attr.y2]="axisBottom()"
+          class="axis"
+        />
+
+        <text [attr.x]="achseLinks() - 8" [attr.y]="axisTop() + 4" text-anchor="end" class="scale">
+          {{ axisLabels().upper }}
+        </text>
+        <text [attr.x]="achseLinks() - 8" [attr.y]="axisBottom()" text-anchor="end" class="scale">
+          {{ axisLabels().lower }}
+        </text>
+
+        @for (p of yearTicks(); track p.key; let first = $first; let last = $last) {
+          <text
+            [attr.x]="p.x"
+            [attr.y]="hoehe - 10"
+            [attr.text-anchor]="last && p.x > width / 2 ? 'end' : first ? 'start' : 'middle'"
+            class="scale"
+          >
+            {{ dateText(p) }}
+          </text>
+        }
+
+        <path [attr.d]="linie()" class="series" />
+        @for (p of punkte(); track p.key) {
+          <circle
+            [attr.cx]="p.x"
+            [attr.cy]="p.y"
+            r="3"
+            class="point"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="dateText(p) + ': ' + show(p.value) + ' ' + dataset().indicator.unit"
+            [attr.aria-describedby]="activePoint()?.key === p.key ? tooltipId : null"
+            (focus)="showPoint(p)"
+            (blur)="closePoint()"
+            (keydown)="pointKey($event, p)"
+          >
+            <title>{{ dateText(p) }}: {{ show(p.value) }} {{ dataset().indicator.unit }}</title>
+          </circle>
+        }
+      </svg>
+      @if (activePoint(); as point) {
+        <div data-timeseries-interaction>
+          <span
+            class="active-point"
+            data-active-point
+            aria-hidden="true"
+            [style.left.%]="(point.x / width) * 100"
+            [style.top.%]="(point.y / hoehe) * 100"
+          ></span>
+          <div
+            class="point-tooltip"
+            data-timeseries-tooltip
+            role="tooltip"
+            [id]="tooltipId"
+            [style.left]="point.x > width / 2 ? '0' : 'auto'"
+            [style.right]="point.x > width / 2 ? 'auto' : '0'"
+          >
+            <strong>{{ dateText(point) }}</strong>
+            <span>{{ show(point.value) }} {{ dataset().indicator.unit }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+  @if (!categorical()) {
+    <details class="value-list">
+      <summary>{{ showExport() ? 'Daten und Export' : 'Daten' }}</summary>
+      @if (measurements().length) {
+        <table>
+          <caption>
+            {{
+              description()
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Stichtag / Jahr</th>
+              <th scope="col">Wert</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of measurements(); track p.date ?? p.year) {
+              <tr>
+                <td>{{ dateText(p) }}</td>
+                <td>{{ measurementText(p) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+      @if (showExport()) {
+        <app-image-export
+          label="Zeitreihe als PNG speichern"
+          [state]="exportState"
+          [capture]="exportImage"
+        />
+      }
+    </details>
+  }
+</section>
