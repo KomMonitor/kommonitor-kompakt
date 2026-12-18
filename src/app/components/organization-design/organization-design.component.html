@@ -1,0 +1,161 @@
+<div class="settings">
+  <a routerLink="/">Zur Übersicht</a>
+  <h1>Organisationsdesign</h1>
+  @if (!auth.signedIn()) {
+    <p>
+      Für Organisationsdesign benötigen Sie einen angemeldeten Zugang mit
+      Organisationsadministrationsrechten.
+    </p>
+    <button type="button" (click)="auth.signIn()">Anmelden</button>
+  } @else {
+    <p>
+      Wählen Sie die Organisation ausdrücklich. Übersicht und Kopfzeile behalten den
+      Installationsstandard.
+    </p>
+    <div class="organization">
+      @if (globalAdmin()) {
+        <label
+          >Organisation
+          <input
+            name="organization"
+            [ngModel]="organization()"
+            (ngModelChange)="choose($event)"
+            [disabled]="busy()"
+            list="design-organizations"
+            autocomplete="off"
+        /></label>
+        <datalist id="design-organizations">
+          @for (org of organizations(); track org) {
+            <option [value]="org"></option>
+          }
+        </datalist>
+      } @else {
+        <label
+          >Organisation
+          <select
+            name="organization"
+            [ngModel]="organization()"
+            (ngModelChange)="choose($event)"
+            [disabled]="busy()"
+          >
+            <option value="">Organisation wählen</option>
+            @for (org of organizations(); track org) {
+              <option [value]="org">{{ org }}</option>
+            }
+          </select></label
+        >
+      }
+      <button type="button" (click)="load()" [disabled]="busy() || !organization().trim()">
+        Design laden
+      </button>
+      <button type="button" (click)="loadOrganizations()" [disabled]="busy()">
+        Organisationen aktualisieren
+      </button>
+    </div>
+    <p role="status" aria-live="polite">
+      {{ busy() ? 'Organisationsdesign wird verarbeitet.' : status() }}
+    </p>
+    @if (error()) {
+      <p role="alert" class="error">{{ error() }}</p>
+    }
+    @if (ready()) {
+      <h2>{{ selectedOrganization() }}</h2>
+      <div class="workspace">
+        <form (ngSubmit)="save()">
+          <fieldset [disabled]="busy()">
+            <legend>Marke bearbeiten</legend>
+            <label
+              >Name
+              <input
+                name="name"
+                required
+                maxlength="100"
+                [ngModel]="draft().name"
+                (ngModelChange)="update('name', $event)"
+            /></label>
+            <label
+              >Unterzeile
+              <input
+                name="subtitle"
+                maxlength="160"
+                [ngModel]="draft().subtitle"
+                (ngModelChange)="update('subtitle', $event)"
+            /></label>
+            <label
+              >Schriftprofil
+              <select name="font" [ngModel]="draft().font" (ngModelChange)="update('font', $event)">
+                <option value="system">Systemschrift</option>
+                <option value="humanist">Humanistisch</option>
+                <option value="serif">Serifenschrift</option>
+              </select></label
+            >
+            <label
+              >Lokales Rasterlogo
+              <input type="file" accept="image/png,image/jpeg,image/webp" (change)="logo($event)"
+            /></label>
+            <p class="help">
+              PNG, JPEG oder WebP bis 10 MiB. Das Logo wird lokal auf maximal 1024 Pixel und 256 KiB
+              PNG verkleinert. Ohne Logo bleibt die Markenprobe textbasiert.
+            </p>
+            <button type="button" (click)="update('logo', '')" [disabled]="!draft().logo">
+              Logo entfernen
+            </button>
+            <div class="colours">
+              @for (key of primaryKeys; track key) {
+                <label
+                  >{{ labels[key] }}
+                  <input
+                    type="color"
+                    [name]="key"
+                    [ngModel]="draft().tokens[key]"
+                    (ngModelChange)="colour(key, $event)"
+                /></label>
+              }
+            </div>
+            <details>
+              <summary>Weitere Farben</summary>
+              <div class="colours">
+                @for (key of otherKeys; track key) {
+                  <label
+                    >{{ labels[key] }}
+                    <input
+                      type="color"
+                      [name]="key"
+                      [ngModel]="draft().tokens[key]"
+                      (ngModelChange)="colour(key, $event)"
+                  /></label>
+                }
+              </div>
+            </details>
+            @if (validation()) {
+              <p role="alert" class="error">{{ validation() }}</p>
+            }
+            <div class="actions">
+              <button type="submit" [disabled]="!!validation()">Speichern</button>
+              <button type="button" (click)="save(true)">
+                Auf Installationsstandard zurücksetzen
+              </button>
+            </div>
+          </fieldset>
+        </form>
+        <aside #brandPreview class="brand-preview" aria-label="Lokale Markenprobe">
+          <p class="preview-label">Lokale Vorschau</p>
+          @if (draft().logo) {
+            <img [src]="draft().logo" alt="Gewähltes Organisationslogo" width="150" height="80" />
+          }
+          <h2>{{ draft().name }}</h2>
+          <p>{{ draft().subtitle }}</p>
+          <h3>Kommunale Daten verständlich erklärt</h3>
+          <p>Lesetext und Hinweise zeigen die gewählten Farben und das Schriftprofil.</p>
+          <p class="sample-note">
+            Kartenklassifikation und Bewertungsfarben bleiben getrennte fachliche Vorgaben.
+          </p>
+          <p class="help">
+            PDF verwendet vorhandene eingebettete Schriften. Humanistisch wird Fira Sans, System und
+            Serif werden Roboto.
+          </p>
+        </aside>
+      </div>
+    }
+  }
+</div>

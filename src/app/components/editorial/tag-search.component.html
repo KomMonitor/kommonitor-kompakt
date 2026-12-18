@@ -1,0 +1,60 @@
+<label [for]="fieldId()">{{ label() }}</label>
+<div class="search">
+  <input
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    [id]="fieldId()"
+    [value]="text()"
+    [placeholder]="placeholder()"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="expanded() ? fieldId() + '-list' : null"
+    [attr.aria-activedescendant]="activeId()"
+    [attr.aria-describedby]="fieldId() + '-hint'"
+    (input)="search($any($event.target).value)"
+    (focus)="open.set(true)"
+    (click)="open.set(true)"
+    (blur)="open.set(false)"
+    (keydown)="keydown($event)"
+  />
+  @if (expanded()) {
+    <div class="suggestions" role="listbox" [id]="fieldId() + '-list'" [attr.aria-label]="label()">
+      @for (option of suggestions(); track option; let index = $index) {
+        <button
+          type="button"
+          role="option"
+          tabindex="-1"
+          [id]="fieldId() + '-option-' + index"
+          [attr.aria-selected]="active() === index"
+          (pointerdown)="$event.preventDefault()"
+          (click)="choose(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+  }
+</div>
+@if (selected().length) {
+  <ul class="chosen" [attr.aria-label]="'Gewählt: ' + label()">
+    @for (value of selected(); track value) {
+      <li>
+        <span>{{ value }}</span>
+        <button
+          class="tag-remove"
+          type="button"
+          [attr.aria-label]="value + ' entfernen'"
+          (click)="remove(value)"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </li>
+    }
+  </ul>
+}
+<small [id]="fieldId() + '-hint'"
+  >Feld öffnen und auswählen oder nach Namen filtern. Mehrere Werte sind möglich.
+  {{ note() }}</small
+>
