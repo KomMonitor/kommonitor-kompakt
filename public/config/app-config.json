@@ -1,0 +1,9 @@
+{
+  "dataManagementUrl": "http://localhost:8085",
+  "keycloakUrl": "http://keycloak:8080",
+  "keycloakRealm": "kommonitor",
+  "keycloakClientId": "kommonitor-web-client",
+  "clientConfigUrl": "http://localhost:8088",
+  "dataSource": "KomMonitor-Daten",
+  "topicViewsApiUrl": "http://localhost:8088/api/topic-views"
+}
