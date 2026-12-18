@@ -1,0 +1,160 @@
+<section class="canvas block-arrangement" aria-labelledby="arrangement-heading">
+  <div class="canvas-heading">
+    <h2 id="arrangement-heading">Blöcke anordnen</h2>
+    <small>
+      Blöcke stehen je nach Breite nebeneinander. Auf dem Smartphone stehen sie untereinander.
+    </small>
+  </div>
+  <div class="fixed-content">
+    <button type="button" (click)="selectContent()">Frage und Kernaussage bearbeiten</button>
+    <p>{{ statementPreview() || 'Noch keine Kernaussage.' }}</p>
+  </div>
+  <div class="block-grid" aria-label="Inhaltsblöcke">
+    @for (block of editorBlocks(); track block.id; let index = $index) {
+      <article
+        class="block-card"
+        [class.selected]="selectedBlock() === block.id"
+        [attr.data-layout-block]="block.id"
+        [attr.data-row-min-span]="rowMinSpan().get(block.id)"
+        [style.--block-span]="block.width"
+      >
+        <button
+          type="button"
+          class="block-select"
+          data-select-block
+          [attr.aria-pressed]="selectedBlock() === block.id"
+          (click)="selectBlock(block.id)"
+        >
+          <strong>{{ index + 1 }}. {{ block.label }}</strong
+          ><span>{{
+            block.id === 'interpretation'
+              ? 'Einordnung und Bitte beachten'
+              : block.id === 'media'
+                ? mediaTitle(draft()!.media?.kind)
+                : previewDataset()?.indicator?.name ||
+                  draft()!.leadIndicator ||
+                  'Noch kein Indikator'
+          }}</span>
+        </button>
+        <app-editor-block-preview
+          [block]="block.id"
+          [fullMap]="true"
+          [nativeCharts]="true"
+          [charts]="previewCharts()"
+          [view]="draft()!"
+          [dataset]="previewDataset()"
+          [year]="previewYear()"
+          [status]="previewDataStatus()"
+        />
+        <div class="block-actions">
+          <div class="move-choices" role="group" [attr.aria-label]="'Position für ' + block.label">
+            <button
+              type="button"
+              class="move-block"
+              data-move="up"
+              [disabled]="layoutDisabled() || index === 0"
+              [attr.aria-label]="block.label + ' nach oben'"
+              (click)="moveBlock(block.id, -1)"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="m6 12 6-6 6 6M12 6v14" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="move-block"
+              data-move="down"
+              [disabled]="layoutDisabled() || index === visibleEditorBlocks().length - 1"
+              [attr.aria-label]="block.label + ' nach unten'"
+              (click)="moveBlock(block.id, 1)"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="m6 12 6 6 6-6M12 18V4" />
+              </svg>
+            </button>
+          </div>
+          <div
+            class="width-choices segments"
+            role="radiogroup"
+            [attr.aria-label]="'Breite für ' + block.label"
+          >
+            @for (width of widths; track width) {
+              <label class="width-choice" [attr.title]="widthLabels[width]">
+                <input
+                  type="radio"
+                  [disabled]="layoutDisabled()"
+                  [name]="'block-width-' + block.id"
+                  [value]="width"
+                  [attr.data-width]="width"
+                  [attr.aria-label]="widthLabels[width]"
+                  [checked]="block.width === width"
+                  (change)="setBlockWidth(block.id, width)"
+                />
+                <svg aria-hidden="true" viewBox="0 0 36 24">
+                  <rect class="width-track" x="1" y="2" width="34" height="20" />
+                  <rect
+                    class="width-fill"
+                    x="1"
+                    y="2"
+                    [attr.width]="(34 * width) / 12"
+                    height="20"
+                  />
+                </svg>
+              </label>
+            }
+          </div>
+        </div>
+        <div class="block-footer">
+          <button
+            class="gefahr"
+            type="button"
+            [disabled]="layoutDisabled()"
+            [attr.aria-label]="block.label + ' entfernen'"
+            (click)="toggleBlock(block.id)"
+          >
+            Entfernen
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <p class="empty-canvas">
+        Keine Inhaltsblöcke. Fügen Sie einen Block hinzu. Kopf, Kernaussage und Quellen bleiben
+        erhalten.
+      </p>
+    }
+  </div>
+  <div class="add-blocks">
+    <span>Hinzufügen</span>
+    @for (block of removedBlocks(); track block.id) {
+      <button
+        type="button"
+        [attr.data-restore-block]="block.id"
+        [disabled]="layoutDisabled()"
+        (click)="toggleBlock(block.id)"
+      >
+        + {{ block.label }}
+      </button>
+    } @empty {
+      <small>Alle sechs Blocktypen sind enthalten.</small>
+    }
+  </div>
+  <div class="canvas-footer">
+    <small>Inhalte bleiben beim Entfernen erhalten.</small>
+  </div>
+  <p role="status" aria-live="polite" aria-atomic="true" class="block-status">
+    {{ blockStatus() }}
+  </p>
+  <ng-content />
+</section>
