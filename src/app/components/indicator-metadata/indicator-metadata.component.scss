@@ -1,0 +1,34 @@
+:host {
+  display: block;
+  margin-top: 1rem;
+}
+details {
+  border-top: 1px solid var(--border);
+}
+summary {
+  min-height: 44px;
+  padding: 12px 4px;
+  cursor: pointer;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+summary:focus-visible {
+  outline: 2px solid var(--kommonitor-text);
+  outline-offset: 2px;
+}
+dl {
+  margin: 0 0 1rem;
+}
+dt {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+dd {
+  margin: 0.25rem 0 0;
+  max-width: 75ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.empty {
+  color: var(--text-muted);
+}
