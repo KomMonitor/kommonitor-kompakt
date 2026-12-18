@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+/public/build-info.json
+dist/
+/tmp
+/out-tsc
+/bazel-out
+
+# Tool caches, machine specific
+.angular/
+.nx/cache
+.nx/workspace-data
+/.sass-cache
+/connect.lock
+
+# Test results
+/coverage
+/libpeerconnection.log
+*.log
+testem.log
+/typings
+
+# Operating system and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
