@@ -1,0 +1,11 @@
+{
+  "design": {
+    "maps": {
+      "override": {
+        "colorBrewerSchemeName": "Blues",
+        "classificationMethod": "EQUAL_INTERVAL",
+        "numClasses": 5
+      }
+    }
+  }
+}

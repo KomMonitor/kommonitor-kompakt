@@ -1,0 +1,220 @@
+:host {
+  display: block;
+  min-width: 0;
+  container: ranking-layout / inline-size;
+}
+.ranking {
+  overflow-wrap: anywhere;
+  font-family: var(--custom-font-family);
+  color: var(--text);
+  width: 100%;
+}
+.reference {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(25%);
+  column-gap: 0.6rem;
+  position: relative;
+}
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  margin-bottom: 0.3rem;
+}
+.name {
+  font-size: 1rem;
+  text-align: right;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.track {
+  background: var(--surface-muted);
+  border-radius: 3px;
+  height: 1.1rem;
+}
+.fill {
+  position: relative;
+  display: block;
+  height: 100%;
+  background: var(--kommonitor-primary);
+  border-radius: 3px;
+}
+.zero-axis {
+  position: absolute;
+  top: -0.4rem;
+  bottom: -0.2rem;
+  border-left: 1px solid var(--text);
+  z-index: 1;
+
+  span {
+    position: absolute;
+    bottom: -1.1rem;
+    right: 0.2rem;
+    font-size: 0.875rem;
+  }
+}
+.number-big {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.comparison {
+  position: absolute;
+  top: -0.4rem;
+  bottom: -0.2rem;
+  border-left: 2px dashed var(--poor);
+  z-index: 1;
+}
+.comparison-text {
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: -2px;
+  transform: translateX(max(calc(-100% - 0.3rem), calc(-1 * var(--mean-position) * 1cqi)));
+  width: max-content;
+  max-width: 100cqi;
+  font-size: 0.875rem;
+  color: var(--poor);
+}
+
+.value-list {
+  margin-top: 1.25rem;
+}
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  color: var(--kommonitor-text);
+  font-size: 0.9rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+caption {
+  text-align: left;
+  color: var(--text-muted);
+  padding-bottom: 0.5rem;
+  max-width: 34rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.25rem 1.5rem 0.25rem 0;
+  border-bottom: 1px solid var(--border);
+}
+td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+.selection-count {
+  flex: 1 1 16rem;
+  font-size: 0.85rem;
+  margin: 0;
+}
+.number-big {
+  text-align: right;
+}
+.name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+@container ranking-layout (max-width: 540px) {
+  .bar {
+    column-gap: 0.4rem;
+  }
+}
+
+.bar:has(.comparison-scale) {
+  // Leave room for the mean above the bars and the zero below them.
+  margin-block: 2rem 1.75rem;
+}
+.comparison-scale {
+  position: absolute;
+  grid-column: 2 / 3;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.numeric-table th:last-child,
+.numeric-table td:last-child {
+  padding-inline-end: 0;
+  text-align: right;
+}
+.numeric-table th:last-child .column-sort {
+  padding-inline-end: 0;
+}
+.numeric-table .column-sort {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  padding: 0.15rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--kommonitor-text);
+  font: inherit;
+  cursor: pointer;
+}
+.numeric-table td:first-child,
+.numeric-table td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.show-all {
+  margin-bottom: 24px;
+}
+
+.sort-choice {
+  display: inline-grid;
+  place-items: center;
+  margin-inline-start: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem;
+
+  svg {
+    transition: transform 160ms ease;
+  }
+  .descending {
+    transform: rotate(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+  }
+}
+.parent-filter {
+  display: block;
+  margin: 0 0 0.8rem;
+  font-size: 0.85rem;
+
+  select {
+    margin-left: 0.4rem;
+    font: inherit;
+  }
+}
