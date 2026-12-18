@@ -1,0 +1,402 @@
+[
+  {
+    "id": "2805f168-223f-454e-b953-fb0858263a29",
+    "name": "Bevölkerung",
+    "resource": "indicator",
+    "children": [
+      {
+        "id": "668cfb0e-c3bf-4685-b71d-a56ecd160cdc",
+        "name": "Altersstruktur",
+        "resource": "indicator",
+        "children": [
+          {
+            "id": "cb42a82d-3a78-4d55-a9b0-e7bab1efc349",
+            "name": "Bevölkerung 0 bis unter 18 Jahren",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "3daa9355-dc63-42eb-a614-1a4f9400b74f",
+            "name": "Bevölkerung 18 bis unter 65 Jahren",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "e837118b-4faf-4369-889e-33ba7350746e",
+            "name": "Bevölkerung 65 oder älter",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "9d80f405-eb0c-4be2-bea5-e8dabe63edd9",
+            "name": "Abhängigkeitsindex & Altersquotienten",
+            "resource": "indicator",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "c51767e9-8905-4f7b-b9f3-1fdcc1a055c0",
+        "name": "Geschlecht",
+        "resource": "indicator",
+        "children": [
+          {
+            "id": "bffa0a30-2697-49bf-a37b-26fd43aa459c",
+            "name": "Männliche Bevölkerung",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "8134c910-9801-4805-8ab2-544d017e2836",
+            "name": "Weibliche Bevölkerung",
+            "resource": "indicator",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "5a9e0e03-e33d-4113-a429-a2ba4ee7b942",
+        "name": "Staatsangehörigkeit",
+        "resource": "indicator",
+        "children": [
+          {
+            "id": "cf793569-c007-48d6-a7c0-8b26304a37c2",
+            "name": "Bevölkerung mit ausschließlich deutscher Staatsangehörigkeit",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "b7e39e82-afaf-4b80-9f50-c04993060b1c",
+            "name": "Bevölkerung mit ausschließlich nichtdeutscher Staatsangehörigkeit",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "5484fb4c-cb41-42dd-8e5c-3ac5aaade22b",
+            "name": "Bevölkerung mit doppelter Staatsangehörigkeit",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "2189ecdb-f47b-4987-9832-a78edd84cbbd",
+            "name": "Bevölkerung mit doppelter oder ausschließlich nichtdeutscher Staatsangehörigkeit",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "30c35124-1f70-4c5a-ae76-0e67fadaff06",
+            "name": "Neuzugewanderte",
+            "resource": "indicator",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "5f6fd54b-36b8-47f9-ae46-ddfff2eebc02",
+        "name": "Geburten und Sterbefälle",
+        "resource": "indicator",
+        "children": []
+      },
+      {
+        "id": "b5b36b2f-19dc-4048-9de9-6d10d31c520c",
+        "name": "Haushaltsstruktur",
+        "resource": "indicator",
+        "children": [
+          {
+            "id": "d26ba780-7284-43dd-a768-6f1c09da0417",
+            "name": "Haushalte mit minderjährigen Kindern",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "3f15c829-a0c2-4ea6-847e-b2d4a3c1adab",
+            "name": "Einpersonenhaushalte",
+            "resource": "indicator",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "0905b1dd-f3f1-459f-a694-abfe773518bf",
+        "name": "Wanderungsbewegungen",
+        "resource": "indicator",
+        "children": [
+          {
+            "id": "004c3283-1745-4ead-b780-308eb258e1b3",
+            "name": "Wanderungen insgesamt",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "d46ffbcc-1988-4a3b-b104-216f2662ff30",
+            "name": "Außenwanderung",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "aaefa1f8-c62e-4af6-8a2f-49f7860e8197",
+            "name": "Binnenwanderung",
+            "resource": "indicator",
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b5afbb8a-9c4e-43db-9b2e-e23f21209c05",
+    "name": "Bildung",
+    "resource": "indicator",
+    "children": []
+  },
+  {
+    "id": "0a8f67d0-3810-4867-8dad-9737233ddac6",
+    "name": "Flächen und Siedlungsstruktur",
+    "resource": "indicator",
+    "children": [
+      {
+        "id": "eccf2fbc-f6e1-4136-af3f-ea140c8f4dfd",
+        "name": "Erholungs - und Freiflächen",
+        "resource": "indicator",
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "ae09aa7d-f1f4-481f-9567-8991a9c43385",
+    "name": "Fokusthemen",
+    "resource": "indicator",
+    "children": [
+      {
+        "id": "a274d5fa-3c7e-4d42-b693-48c9f50acf85",
+        "name": "Teilhabechancen von Kindern und Jugendlichen",
+        "resource": "indicator",
+        "children": [
+          {
+            "id": "9d506934-435b-46de-8971-29daa1c2eab2",
+            "name": "Bevölkerung",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "8972e5d9-58f3-4601-aa67-a2cd090598d7",
+            "name": "Existenzsichernde Leistungen",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "031cded3-ce06-48c6-a3b4-923b01c40618",
+            "name": "Bildung",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "68a03bfd-73c0-4612-a3e3-9f87d29d75f0",
+            "name": "Gesundheit",
+            "resource": "indicator",
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "83f0a215-a0f5-450b-93f2-958091bd5099",
+    "name": "Gesundheit",
+    "resource": "indicator",
+    "children": []
+  },
+  {
+    "id": "84d4c7a1-4ef1-401d-8504-b531ca9afa11",
+    "name": "Sozioökonomische Lage",
+    "resource": "indicator",
+    "children": [
+      {
+        "id": "d76907a3-b5ea-47cd-b712-106c4cba618b",
+        "name": "Existenzsichernde Leistungen",
+        "resource": "indicator",
+        "children": [
+          {
+            "id": "08062876-fe8b-42bb-8f9b-0ba7e4380ed5",
+            "name": "Personen",
+            "resource": "indicator",
+            "children": [
+              {
+                "id": "593ded41-d4da-4d87-9546-ab7e76aef205",
+                "name": "Altersstruktur",
+                "resource": "indicator",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "e2367109-2cfb-4b34-be1a-e8b681f6b3d7",
+            "name": "Bedarfsgemeinschaften",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "6dd2234b-6ef8-4bfd-8c07-906feb8227b2",
+            "name": "Index",
+            "resource": "indicator",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "7b0504bf-de25-4551-8bca-75b9a506dd34",
+        "name": "Beschäftigung",
+        "resource": "indicator",
+        "children": []
+      },
+      {
+        "id": "700ff54c-9869-44d3-b9e4-7418148f0555",
+        "name": "Arbeitslosigkeit",
+        "resource": "indicator",
+        "children": []
+      },
+      {
+        "id": "d429592d-95e0-40ef-bf59-65ccb939e4d0",
+        "name": "Wohngeld",
+        "resource": "indicator",
+        "children": []
+      },
+      {
+        "id": "a3fb5b66-3e94-4cb4-8821-4a959eb166c2",
+        "name": "Bildung und Teilhabe",
+        "resource": "indicator",
+        "children": []
+      },
+      {
+        "id": "150207f1-d21a-49d6-97f8-3684f19cd8ac",
+        "name": "Index zur sozioökonomischen Lage",
+        "resource": "indicator",
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "78675822-2d37-4b7a-a436-e4c447700ad9",
+    "name": "Umwelt",
+    "resource": "indicator",
+    "children": [
+      {
+        "id": "96a73373-b095-4952-9219-6f4ac251ba46",
+        "name": "Stadtgrün",
+        "resource": "indicator",
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "fc6cfca6-fdfd-4a21-bc14-7aaa53ce457a",
+    "name": "Wohnen",
+    "resource": "indicator",
+    "children": [
+      {
+        "id": "95f4f10e-a6d1-4565-b2fc-119cbac76d33",
+        "name": "Gebäude",
+        "resource": "indicator",
+        "children": []
+      },
+      {
+        "id": "b2b9b8f7-455f-4c58-8189-55e5020729a3",
+        "name": "Wohnungen",
+        "resource": "indicator",
+        "children": [
+          {
+            "id": "3bebf1de-14a6-4c96-9780-1287a84eb6bc",
+            "name": "Wohnfläche",
+            "resource": "indicator",
+            "children": []
+          },
+          {
+            "id": "4022ad18-f073-4c96-b154-5694cc4a9dc5",
+            "name": "Räume",
+            "resource": "indicator",
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "2f5b43b9-87d2-4961-adee-ffa7fcdd30d3",
+        "name": "Öffentlich geförderter Wohnraum",
+        "resource": "indicator",
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "18537630-d7cd-497b-95fa-73d31fa87d1e",
+    "name": "Bildungseinrichtungen",
+    "resource": "georesource",
+    "children": []
+  },
+  {
+    "id": "e05734ef-66c7-4ec4-84fe-b8b14ffe0b06",
+    "name": "Flächen und Siedlungsstruktur",
+    "resource": "georesource",
+    "children": []
+  },
+  {
+    "id": "9f90ea12-f5c1-4e0c-8a2e-59a4ba105dbb",
+    "name": "Gesundheitswesen",
+    "resource": "georesource",
+    "children": []
+  },
+  {
+    "id": "1742a11b-293a-4659-b18f-cf9dc6e82fc4",
+    "name": "Kultur, Freizeit und Sport",
+    "resource": "georesource",
+    "children": []
+  },
+  {
+    "id": "d97f851b-bb54-4c5b-873a-95df30715f97",
+    "name": "Soziale Einrichtungen",
+    "resource": "georesource",
+    "children": [
+      {
+        "id": "c8d759a2-2ccd-4800-8e13-e358e9c4ce76",
+        "name": "Älter werden",
+        "resource": "georesource",
+        "children": []
+      },
+      {
+        "id": "aad53924-9341-4d0a-8cf8-10b0fe3e4b24",
+        "name": "An(ge)kommen",
+        "resource": "georesource",
+        "children": []
+      },
+      {
+        "id": "fcb75522-2f3a-45aa-9e2a-89ba912de60f",
+        "name": "Aufwachsen",
+        "resource": "georesource",
+        "children": []
+      },
+      {
+        "id": "80f9854c-847c-450e-abd8-9c8ee4970da6",
+        "name": "Herausfordernde Lebenslagen",
+        "resource": "georesource",
+        "children": []
+      },
+      {
+        "id": "ba57d311-57cd-4f16-9eab-fb00e308eca5",
+        "name": "Sonstige Angebote",
+        "resource": "georesource",
+        "children": []
+      },
+      {
+        "id": "a6072209-1af5-4dfd-80a0-f3c7edecd37b",
+        "name": "Stadtteilarbeit",
+        "resource": "georesource",
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "6d761150-9c9f-4fe0-8216-cac714b7ffea",
+    "name": "Verschiedenes",
+    "resource": "georesource",
+    "children": []
+  }
+]

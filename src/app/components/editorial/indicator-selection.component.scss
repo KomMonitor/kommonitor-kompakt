@@ -1,0 +1,75 @@
+﻿:host {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  margin-bottom: 24px;
+}
+h3 {
+  font-size: 1rem;
+  margin: 20px 0 4px;
+}
+.purpose,
+.empty {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+.selected-indicators {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  align-items: start;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--editor-line, var(--border));
+}
+.indicator-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.indicator-name {
+  display: block;
+  font-weight: 600;
+}
+.context {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-top: 4px;
+}
+details {
+  margin-top: 12px;
+}
+summary {
+  cursor: pointer;
+  color: var(--kommonitor-text);
+}
+dl {
+  margin: 12px 0 0;
+}
+dt {
+  font-weight: 600;
+  margin-top: 12px;
+}
+dd {
+  margin: 4px 0 0;
+  white-space: pre-line;
+}
+.categorical,
+.unavailable {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+}
+.field-error-text {
+  display: block;
+  color: var(--poor);
+  margin-top: 4px;
+}
+
+/* The following data field supplies the single boundary after the selection. */
+.selected-indicators > li:last-child {
+  border-bottom: 0;
+}

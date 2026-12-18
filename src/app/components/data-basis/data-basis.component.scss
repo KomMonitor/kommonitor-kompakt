@@ -1,0 +1,89 @@
+:host {
+  display: block;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.intro {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+  max-width: 60ch;
+}
+.tabellenrahmen {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 42rem;
+  font-size: 0.925rem;
+  /* Keep words intact and let the container scroll as needed. */
+  overflow-wrap: normal;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+thead th {
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+tbody th {
+  font-weight: 600;
+  min-width: 18rem;
+}
+.role {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.role.lead {
+  border-color: var(--kommonitor-text);
+  color: var(--kommonitor-text);
+  font-weight: 600;
+}
+.deutungshinweis {
+  display: block;
+  margin-top: 0.2rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+summary {
+  min-height: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+  cursor: pointer;
+  list-style: revert;
+}
+summary .titel {
+  font-weight: 600;
+}
+summary .count {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+summary:hover .titel {
+  color: var(--kommonitor-text);
+}
+details[open] summary {
+  margin-bottom: 0.5rem;
+}

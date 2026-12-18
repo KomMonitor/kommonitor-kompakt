@@ -1,0 +1,19 @@
+PDF font sources, 30.10.2026
+
+Humanist uses the existing Fira Sans Latin 400 and 700 font assets.
+The TTF files are format conversions of the adjacent WOFF2 files.
+Conversion used local fontTools 4.63.0 and Node Brotli decompression.
+No font download, glyph redesign, OS font copy or production dependency was added.
+Glyph outlines, character maps, naming and OFL notices are retained.
+License and copyright are in LICENSE-fira-sans-OFL.txt.
+Regular and bold are embedded. Italics use the matching regular/bold face.
+
+System and serif preferences use the existing pdfmake embedded Unicode Roboto.
+A separately licensed serif font asset is not configured. Browser font identity
+is not promised. Roboto notice is in ../third-party/roboto-OFL.txt.
+
+SHA256 binary asset hashes
+fira-sans-latin-400.woff2 3e38d8c01fe97529fbf0a086bf958d724b723ca7fc8be77b4ba5745f6259b6ca
+fira-sans-latin-400.ttf 9f00964d98a08565da8ffc5af044a761e6f19d6aa522e1fcae2c827c38b65381
+fira-sans-latin-700.woff2 c753d7153cac2cfeb877264d18f11197ca672d3e04ba1472154a54777a4e354d
+fira-sans-latin-700.ttf 5c9f5fd23f1e30f3049ec62030e0462785634d9d405e9d01c4ac6775c8207a28

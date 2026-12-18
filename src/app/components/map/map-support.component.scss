@@ -1,0 +1,45 @@
+﻿/* Shared support regions beneath real maps and editing-only map structures. */
+.map-legend-group,
+.map-data-tools,
+.map-area-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.map-area-panel > h3 {
+  margin: 0 0 12px;
+  font-size: var(--fs-h3);
+  color: var(--text);
+}
+.legend ul.legend-rows {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.legend ul.legend-rows > li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+.legend-rows .field {
+  margin-top: 2px;
+}
+.legend-rows .count {
+  text-align: right;
+  white-space: nowrap;
+}
+.map-data-tools .value-list {
+  margin: 0 0 12px;
+}
+.map-area-panel > p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+@container (min-width: 520px) {
+  .legend ul.legend-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+  }
+}
