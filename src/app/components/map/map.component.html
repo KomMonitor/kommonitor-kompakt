@@ -1,0 +1,115 @@
+<section class="map">
+  <div class="indicator-heading">
+    <div>
+      <h3 class="block-subtitle">{{ dataset().indicator.name }}</h3>
+      <p class="reference">{{ dataset().spatialLevel.name }}, {{ year() }}</p>
+    </div>
+    <ng-content select="app-info-hint" />
+  </div>
+
+  <!--
+    Keep the map accessible to screen readers. Leaflet controls are focusable,
+    so hiding their container would violate WCAG 2.1 (aria-hidden-focus).
+    The map has a description, and its values are available in the legend
+    and the area comparison table.
+  -->
+  <div #karte class="surface" role="group" [attr.aria-label]="mapDescription()"></div>
+
+  <!--
+    The legend explains the colors and the location toggles control what
+    appears on the map. Show them as separate blocks, side by side on wide screens.
+  -->
+  <div class="legend map-legend-group" [class.mit-standorten]="places().length > 0">
+    <div class="legend-block">
+      <h4>
+        @if (sortierend()) {
+          Legende: {{ classes().length }} Stufen
+        } @else {
+          Legende, in {{ dataset().indicator.unit }}
+        }
+      </h4>
+      <ul class="legend-rows">
+        @for (k of classes(); track k.from; let letzte = $last) {
+          <li>
+            <span class="field" [style.background]="k.colour" aria-hidden="true"></span>
+            <span class="spread">{{ bound(k, letzte) }}</span>
+            <span class="count">{{ k.count }} Gebiete</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    @if (places().length) {
+      <div class="legend-block standorte">
+        <h4>Standorte einblenden</h4>
+        <ul class="places" aria-label="Standorte einblenden">
+          @for (g of places(); track g.id; let i = $index) {
+            <li>
+              <label class="place-switch">
+                <input type="checkbox" [checked]="isShown(g.id)" (change)="togglePlaces(g.id)" />
+                <svg
+                  class="place-symbol"
+                  viewBox="-12 -12 24 24"
+                  [style.color]="colourOf(i)"
+                  aria-hidden="true"
+                >
+                  <path [attr.d]="placeSymbol(g)" />
+                </svg>
+                <span class="spread">{{ g.name }}</span>
+                <span class="count">{{ g.places.length }} Orte</span>
+              </label>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+  <ng-content select="[mapAreaDetails]" />
+  <div class="map-data-tools">
+    <p class="caveat">
+      @if (sortierend()) {
+        Dieser Indikator misst nicht, er sortiert. Jede Stufe bekommt eine eigene Farbe. Ein
+        Durchschnitt und eine Rangfolge innerhalb einer Stufe ergeben hier keinen Sinn und werden
+        deshalb nicht gezeigt.
+      } @else {
+        {{ classification().description }} Die Werte stehen zusätzlich in der Rangliste und ihrer
+        Tabelle.
+      }
+    </p>
+    @if (classification().fallbackNotice) {
+      <p class="caveat" data-classification-fallback>{{ classification().fallbackNotice }}</p>
+    }
+    @for (group of places(); track group.id) {
+      @if (isShown(group.id)) {
+        <details class="value-list place-details">
+          <summary>{{ group.name }} als Text, {{ group.places.length }} Orte</summary>
+          <ul>
+            @for (place of group.places; track place.id) {
+              <li>
+                <strong>{{ place.name }}</strong>
+                <dl>
+                  @for (detail of placeDetails(place.details); track detail[0]) {
+                    <dt>{{ attributeLabel(detail[0]) }}</dt>
+                    <dd>{{ detail[1] }}</dd>
+                  }
+                  <dt>Koordinaten (Breite, Länge)</dt>
+                  <dd>{{ place.latitude }}, {{ place.longitude }}</dd>
+                </dl>
+              </li>
+            } @empty {
+              <li>Keine Orte geliefert.</li>
+            }
+          </ul>
+        </details>
+      }
+    }
+    <ng-content select="[mapIndicatorChoice]" />
+    @if (showExport()) {
+      <app-image-export
+        label="Karte als PNG speichern"
+        [state]="exportState"
+        [capture]="exportImage"
+      />
+    }
+  </div>
+</section>

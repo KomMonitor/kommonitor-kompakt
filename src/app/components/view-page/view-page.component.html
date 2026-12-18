@@ -1,0 +1,39 @@
+<ng-template #backLink>
+  <p class="back">
+    <a routerLink="/"><span aria-hidden="true">←</span> Zu den Themenansichten</a>
+  </p>
+</ng-template>
+
+@if (loadError() || !view()) {
+  <nav class="view-navigation" aria-label="Navigation der Themenansicht">
+    <ng-container [ngTemplateOutlet]="backLink" />
+  </nav>
+}
+
+@if (loadError(); as error) {
+  <section class="unknown" role="alert">
+    <h1>Die Themenansicht konnte nicht geladen werden</h1>
+    <p>{{ error }}</p>
+  </section>
+} @else if (all() === null) {
+  <p class="loading">Themenansicht wird geladen …</p>
+} @else if (view(); as a) {
+  <app-topic-view [view]="a" [data]="data" [authorizeExport]="authorizeExport">
+    <nav topicNavigation aria-label="Navigation der Themenansicht">
+      <ng-container [ngTemplateOutlet]="backLink" />
+    </nav>
+    @if (editable()) {
+      <p topicEditAction class="edit-action">
+        <a routerLink="/redaktion" [queryParams]="{ bearbeiten: a.id }">Themenansicht bearbeiten</a>
+      </p>
+    }
+  </app-topic-view>
+} @else {
+  <section class="unknown" role="alert">
+    <h1>Diese Themenansicht ist nicht verfügbar</h1>
+    <p>
+      Die Ansicht wurde zurückgezogen, ist noch ein Entwurf oder für Ihren Zugang nicht verfügbar.
+    </p>
+    <p><a routerLink="/">Zur Übersicht aller Themenansichten</a></p>
+  </section>
+}
