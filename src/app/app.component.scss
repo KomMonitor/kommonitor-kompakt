@@ -1,0 +1,150 @@
+:host {
+  --page-gutter: clamp(16px, 2vw, 24px);
+  display: block;
+  background: var(--surface-muted);
+  min-height: 100vh;
+}
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  transform: translateY(-200%);
+  z-index: 2000;
+  padding: 12px var(--page-gutter);
+  background: var(--surface);
+  color: var(--kommonitor-text);
+}
+.skip-link:focus {
+  transform: none;
+}
+.mark,
+.account {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mark > span {
+  min-width: 0;
+}
+.mark img {
+  flex-shrink: 0;
+}
+.header {
+  min-height: 76px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px var(--page-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+.mark {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+.mark img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.mark .name {
+  display: block;
+  font-weight: 700;
+  font-size: 18px;
+}
+.mark .unterzeile {
+  display: block;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.mark:hover .name {
+  text-decoration: underline;
+}
+main {
+  max-width: none;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 48px var(--page-gutter) 76px;
+  color: var(--text);
+}
+main:has(app-editorial) {
+  padding-top: 24px;
+}
+main:has(app-view-page) {
+  padding-top: 16px;
+}
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.who {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+@media (max-width: 720px) {
+  .who {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .header {
+    padding: 12px var(--page-gutter);
+  }
+  .mark .unterzeile {
+    font-size: 14px;
+  }
+  main {
+    padding: 32px var(--page-gutter) 56px;
+  }
+}
+.build-info {
+  padding: 16px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+/* Keep account controls touchable without dominating the header. */
+.account :is(button, a) {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+.account .who {
+  max-width: 24ch;
+}
+@media (max-width: 720px) {
+  .header {
+    gap: 8px 16px;
+  }
+  .mark {
+    gap: 8px;
+  }
+  .mark img {
+    width: 32px;
+    height: 32px;
+  }
+  .mark .name {
+    font-size: 16px;
+  }
+  .mark .unterzeile {
+    font-size: 12px;
+  }
+  .account {
+    gap: 4px 8px;
+  }
+  .account .who:not([role]) {
+    flex-basis: auto;
+    max-width: 22ch;
+  }
+}
