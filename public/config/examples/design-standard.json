@@ -1,0 +1,28 @@
+{
+  "design": {
+    "name": "KomMonitor Kompakt",
+    "subtitle": "Kommunale Daten verständlich erklärt",
+    "font": "system",
+    "logo": "kommonitor-logo.png",
+    "tokens": {
+      "primary": "#337ab7",
+      "primaryText": "#20547e",
+      "surface": "#ffffff",
+      "background": "#f5f7f8",
+      "text": "#17242d",
+      "mutedText": "#5c6c77",
+      "border": "#d9e1e5",
+      "strongBorder": "#b9c2cc",
+      "accent": "#f58f22",
+      "softSurface": "#eaf3f7",
+      "insightSurface": "#fff7e9"
+    },
+    "maps": {
+      "fallback": {
+        "classificationMethod": "QUANTILE",
+        "numClasses": 5,
+        "colorBrewerSchemeName": "OrRd"
+      }
+    }
+  }
+}

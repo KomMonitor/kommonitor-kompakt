@@ -1,0 +1,257 @@
+<section class="ranking">
+  <div class="indicator-heading">
+    <div>
+      <h3 class="block-subtitle">{{ dataset().indicator.name }}</h3>
+      <p class="reference">
+        @if (sortierend()) {
+          {{ dataset().spatialLevel.name }}, {{ year() }} · {{ total() }} Gebiete auf
+          {{ dataset().indicator.categories?.length }} Stufen
+        } @else {
+          {{ dataset().spatialLevel.name }}, {{ year() }}, in {{ dataset().indicator.unit }}
+        }
+      </p>
+    </div>
+    <ng-content select="app-info-hint" />
+  </div>
+
+  @if (sortierend()) {
+    <div class="bar" aria-hidden="true">
+      @for (s of steps(); track s.value) {
+        <div class="row">
+          <span class="name">{{ s.label }}</span>
+          <span class="track">
+            <span class="fill" [style.width.%]="s.width"></span>
+          </span>
+          <span class="number-big">{{ s.count }}</span>
+        </div>
+      }
+    </div>
+
+    <p class="note">
+      Innerhalb einer Stufe gibt es keine Reihenfolge. Alle Gebiete einer Stufe sind nach dieser
+      Einteilung gleich.
+    </p>
+
+    <details class="value-list">
+      <summary>{{ showExport() ? 'Daten und Export' : 'Daten' }}</summary>
+      <div class="table-scroll" role="region" aria-label="Gebiete je Stufe" tabindex="0">
+        <table>
+          <caption>
+            {{
+              dataset().indicator.name
+            }},
+            {{
+              dataset().spatialLevel.name
+            }},
+            {{
+              year()
+            }}. Verteilung auf
+            {{
+              dataset().indicator.categories?.length
+            }}
+            Stufen,
+            {{
+              total()
+            }}
+            Gebiete.
+            @if (withoutValue() > 0) {
+              Davon {{ withoutValue() }} ohne Angabe.
+            }
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Stufe</th>
+              <th scope="col">Gebiete</th>
+              <th scope="col">Anteil</th>
+              <th scope="col">Welche</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of steps(); track s.value) {
+              <tr>
+                <th scope="row">{{ s.label }}</th>
+                <td>{{ s.count }}</td>
+                <td>{{ show(s.share) }} %</td>
+                <td class="areas">{{ areasOf(s.value).join(', ') || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (showExport()) {
+        <app-image-export
+          label="Gebietsvergleich als PNG speichern"
+          [state]="exportState"
+          [capture]="exportImage"
+        />
+      }
+    </details>
+  } @else {
+    @if (!expanded() && total() > initialCount()) {
+      <p class="reference">
+        Die Auswahl umfasst die ersten {{ initialCount() }} Gebiete der Rangliste.
+      </p>
+    }
+    @if (total() > initialCount()) {
+      <button
+        type="button"
+        class="show-all"
+        [attr.aria-expanded]="expanded()"
+        (click)="toggleAll()"
+      >
+        {{
+          expanded()
+            ? 'Erste ' + initialCount() + ' Gebiete anzeigen'
+            : 'Alle ' + total() + ' Gebiete anzeigen'
+        }}
+      </button>
+    }
+    @if (expanded() && parents().length > 0) {
+      <label class="parent-filter">
+        {{ dataset().parentLevel }}
+        <select [value]="parentFilter()" (change)="setParentFilter($event)">
+          <option value="">Alle</option>
+          @for (parent of parents(); track parent) {
+            <option [value]="parent" [selected]="parent === parentFilter()">{{ parent }}</option>
+          }
+        </select>
+      </label>
+    }
+    @if (total() === 0) {
+      <p>Keine Gebiete geliefert.</p>
+    }
+    <div class="ranking-toolbar">
+      <p class="selection-count" role="status">
+        {{ entries().length }} von {{ total() }} gelieferten Gebieten. Davon
+        {{ withoutValue() }} ohne Angabe im gesamten Bestand.
+      </p>
+      <button
+        type="button"
+        class="sort-choice"
+        [attr.aria-label]="
+          order().field === 'value' && order().ascending
+            ? 'Nach Wert absteigend sortieren'
+            : 'Nach Wert aufsteigend sortieren'
+        "
+        (click)="toggleOrder('value')"
+      >
+        <svg
+          width="16"
+          height="18"
+          viewBox="0 0 12 14"
+          aria-hidden="true"
+          [class.descending]="order().field === 'value' && !order().ascending"
+        >
+          <path
+            d="M6 12V2 M2 6l4-4 4 4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
+    <div class="bar" aria-hidden="true">
+      @if (linienlage() !== null) {
+        <div class="comparison-scale">
+          <div class="zero-axis" [style.left.%]="zeroPosition()"><span>0</span></div>
+          <div
+            class="comparison"
+            [style.left.%]="linienlage()"
+            [style.--mean-position]="linienlage()"
+          >
+            <span class="comparison-text">Durchschnitt {{ show(mean()) }}</span>
+          </div>
+        </div>
+      }
+      @for (entry of entries(); track entry.area.id) {
+        <div class="row">
+          <span class="name">{{ label(entry.area) }}</span>
+          <span class="track">
+            <span
+              class="fill"
+              [style.left.%]="barLeft(entry.value)"
+              [style.width.%]="barWidth(entry.value)"
+            ></span>
+          </span>
+          <span class="number-big">{{ show(entry.value) }}</span>
+        </div>
+      }
+    </div>
+
+    <details class="value-list">
+      <summary>{{ showExport() ? 'Daten und Export' : 'Daten' }}</summary>
+      <div class="table-scroll" role="region" aria-label="Rangliste als Tabelle" tabindex="0">
+        <table class="numeric-table">
+          <caption>
+            {{
+              dataset().indicator.name
+            }},
+            {{
+              dataset().spatialLevel.name
+            }},
+            {{
+              year()
+            }}, in
+            {{
+              dataset().indicator.unit
+            }}.
+            {{
+              entries().length
+            }}
+            von
+            {{
+              total()
+            }}
+            gelieferten Gebieten. Durchschnitt:
+            {{
+              show(mean())
+            }}. Durchgezogene Nullachse. Negative Werte verlaufen nach links, positive nach rechts.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Rang</th>
+              @for (field of tableSortFields; track field.key) {
+                <th
+                  scope="col"
+                  [attr.aria-sort]="
+                    order().field === field.key
+                      ? order().ascending
+                        ? 'ascending'
+                        : 'descending'
+                      : null
+                  "
+                >
+                  <button type="button" class="column-sort" (click)="toggleOrder(field.key)">
+                    {{ field.label }}
+                    @if (order().field === field.key) {
+                      <span aria-hidden="true">{{ order().ascending ? '↑' : '↓' }}</span>
+                    }
+                  </button>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of entries(); track entry.area.id) {
+              <tr>
+                <td>{{ entry.rank ?? 'Kein Rang' }}</td>
+                <td>{{ label(entry.area) }}</td>
+                <td>{{ show(entry.value) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (showExport()) {
+        <app-image-export
+          label="Gebietsvergleich als PNG speichern"
+          [state]="exportState"
+          [capture]="exportImage"
+        />
+      }
+    </details>
+  }
+</section>
