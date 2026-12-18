@@ -1,0 +1,90 @@
+:host {
+  display: block;
+  font-size: var(--editor-text, 16px);
+  color: var(--text);
+  min-width: 0;
+  width: 100%;
+  margin-bottom: var(--editor-section, 24px);
+}
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text);
+  font-size: var(--editor-text, 16px);
+}
+.search {
+  position: relative;
+}
+input {
+  min-width: 0;
+}
+small {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--text-muted);
+  font-size: var(--editor-note, 14px);
+  line-height: 1.5;
+}
+.suggestions {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  box-sizing: border-box;
+  overflow-y: hidden;
+  border: 1px solid var(--editor-field-line, var(--border-strong));
+  border-radius: var(--editor-radius, var(--radius));
+  background: var(--editor-paper, var(--surface));
+}
+.suggestions.scrollable {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.suggestions:popover-open {
+  position: fixed;
+  right: auto;
+  max-width: calc(100vw - 16px);
+}
+/* Browsers without the top-layer API retain the anchored overlay. */
+@supports not selector(:popover-open) {
+  .suggestions {
+    display: block;
+  }
+}
+.empty-option {
+  padding: 16px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.suggestions button {
+  position: relative;
+}
+.suggestions button:not(:last-child)::after {
+  position: absolute;
+  right: 10%;
+  bottom: 0;
+  left: 10%;
+  border-bottom: 1px solid var(--editor-field-line, var(--border-strong));
+  content: '';
+  pointer-events: none;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.option-detail {
+  display: block;
+  font-size: 0.875em;
+  color: var(--text-muted);
+}

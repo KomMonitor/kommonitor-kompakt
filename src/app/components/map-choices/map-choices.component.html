@@ -1,0 +1,94 @@
+@if (controls() !== 'indicators') {
+  @if (levels().length > 1) {
+    @if (compact()) {
+      <details class="level-menu">
+        <summary>
+          Raumebene <strong>{{ currentLevel() }}</strong>
+        </summary>
+        <ng-container [ngTemplateOutlet]="levelOptions" />
+      </details>
+    } @else {
+      <ng-container [ngTemplateOutlet]="levelOptions" />
+    }
+    <ng-template #levelOptions>
+      <fieldset class="level-choice">
+        <legend>Raumebene</legend>
+        @for (e of levels(); track e.id) {
+          <label>
+            <input
+              type="radio"
+              name="ebene"
+              [value]="e.name"
+              [checked]="currentLevel() === e.name"
+              (change)="levelChange.emit(e.name)"
+            />
+            <span>{{ e.name }}</span>
+          </label>
+        }
+        <p class="erlaeuterung">
+          Die Wahl verändert die Aussage: Je feiner der Schnitt, desto deutlicher treten
+          Unterschiede hervor, die sich auf gröberer Ebene ausgleichen.
+        </p>
+      </fieldset>
+    </ng-template>
+  } @else if (levels().length === 1) {
+    <!--
+      Explain why there is no level selector when the source provides this
+      indicator for only one spatial level.
+    -->
+    <details class="level-single">
+      <summary>
+        Raumebene <strong>{{ levels()[0]!.name }}</strong>
+      </summary>
+      <p class="erlaeuterung">
+        Nur auf dieser Ebene verfügbar. Für gröbere oder feinere Ebenen liefert die Quelle zu diesem
+        Indikator keine Werte, eine Umschaltung gibt es hier deshalb nicht.
+      </p>
+    </details>
+  }
+}
+
+@if (controls() !== 'levels' && choices().length > 1) {
+  <!--
+    Keep the controls collapsed so the map remains prominent. The summary
+    shows how many indicators are available.
+  -->
+  <details
+    class="indicator-choice"
+    [open]="indicatorExpanded()"
+    (toggle)="indicatorExpandedChange.emit($any($event.target).open)"
+  >
+    <summary>
+      <span class="titel">Anderen Indikator auf der Karte zeigen</span>
+      <span class="meta"
+        >{{ choices().length }} {{ choices().length === 1 ? 'Indikator' : 'Indikatoren' }} in dieser
+        Ansicht</span
+      >
+      @if (shownId() !== null) {
+        <span class="abweichend">nicht der Leitindikator</span>
+      }
+    </summary>
+
+    <fieldset>
+      <legend class="visually-hidden">Welcher Indikator auf der Karte liegt</legend>
+      @for (w of choices(); track w.id) {
+        <label>
+          <input
+            type="radio"
+            name="indikator"
+            [checked]="shownId() === w.id"
+            (change)="indicatorChange.emit(w.id)"
+          />
+          <span>{{ w.name }}</span>
+          @if (w.lead) {
+            <span class="rolle">trägt die Aussage</span>
+          }
+        </label>
+      }
+      <p class="erlaeuterung">
+        Karte und Gebietsvergleich zeigen den gewählten Indikator. Der Satz oben und die Kennzahlen
+        bleiben bei dem Indikator, der die Aussage trägt.
+      </p>
+    </fieldset>
+  </details>
+}
