@@ -1,0 +1,267 @@
+@use './segmented-choice';
+
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  min-width: 0;
+}
+.canvas {
+  container: editor-canvas / inline-size;
+  min-width: 0;
+  padding: 24px;
+  background: var(--editor-ground, var(--surface-muted));
+  border: 1px solid var(--editor-line, var(--border));
+  border-radius: var(--editor-panel-radius, var(--radius-panel));
+}
+
+.canvas-heading,
+.canvas-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.canvas-heading h2 {
+  font-size: 24px;
+  margin: 0;
+}
+.canvas-heading {
+  display: block;
+  margin-bottom: 24px;
+}
+.canvas-heading small {
+  display: block;
+  margin-top: 8px;
+}
+
+.canvas-heading small,
+.canvas-footer small,
+.add-blocks small {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.fixed-content {
+  margin-bottom: 24px;
+}
+
+.fixed-content button {
+  text-align: left;
+  margin-bottom: 12px;
+  min-height: 48px;
+}
+
+.fixed-content p {
+  white-space: pre-line;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.block-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.block-card {
+  container-type: inline-size;
+  box-sizing: border-box;
+  grid-column: span var(--block-span, 12);
+  min-width: 0;
+  padding: 0;
+  background: var(--editor-paper, var(--surface));
+  border: 1px solid var(--editor-line, var(--border));
+  border-radius: var(--editor-panel-radius, var(--radius-panel));
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+}
+
+.block-card.selected {
+  outline: 3px solid var(--kommonitor-text);
+  outline-offset: -1px;
+}
+
+.block-card.selected .block-select {
+  display: block;
+  background: var(--editor-selection, var(--surface-blue));
+  color: var(--kommonitor-text);
+  border-bottom-color: var(--kommonitor-text);
+}
+
+.block-card app-editor-block-preview {
+  flex: 1;
+  padding: 20px 16px;
+  min-height: 160px;
+  box-sizing: border-box;
+}
+
+.block-select {
+  display: block;
+  color: var(--text);
+  padding: 12px 16px;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--editor-line, var(--border));
+  border-radius: 0;
+  background: none;
+  line-height: 1.5;
+}
+
+.block-select strong {
+  display: block;
+}
+
+.block-select span {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.block-actions {
+  display: grid;
+  box-sizing: border-box;
+  grid-template-columns: max-content minmax(0, 194px);
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px;
+  border-top: 1px solid var(--editor-line, var(--border));
+  background: var(--editor-ground, var(--surface-muted));
+}
+.move-choices {
+  display: flex;
+  gap: 0;
+}
+.block-actions .move-block {
+  min-width: 40px;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+}
+.block-actions .move-block:hover:not(:disabled) {
+  background: var(--editor-selection, var(--surface-blue));
+}
+.move-block svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.block-footer .gefahr {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-top: 1px solid var(--editor-line, var(--border));
+  border-radius: 0;
+  font-size: 14px;
+}
+@include segmented-choice.choice(repeat(4, minmax(0, 1fr)), 44px);
+.width-choice {
+  min-width: 0;
+  padding-inline: 0;
+}
+.width-choices {
+  justify-self: end;
+  width: 194px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/* Controls stay side by side until 80 + 8 + 98 + 16 pixels no longer fit. */
+@container (max-width: 306px) {
+  .block-actions {
+    grid-template-columns: max-content minmax(0, 98px);
+  }
+}
+@container (max-width: 202px) {
+  .block-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@mixin wrap-width-choices {
+  .width-choices {
+    width: 98px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .width-choice:nth-child(odd) {
+    border-left: 0;
+  }
+  .width-choice:nth-child(n + 3) {
+    border-top: 1px solid var(--editor-field-line, var(--border-strong));
+  }
+}
+@container (max-width: 306px) {
+  @include wrap-width-choices;
+}
+@container (max-width: 114px) {
+  .block-actions {
+    padding-inline: 2px;
+  }
+}
+.width-choice svg {
+  display: block;
+  width: min(32px, 100%);
+  height: 24px;
+}
+.width-track {
+  fill: var(--editor-paper, var(--surface));
+  stroke: var(--editor-field-line, var(--border-strong));
+}
+.width-fill {
+  fill: var(--kommonitor-primary-40);
+  stroke: var(--kommonitor-text);
+}
+.add-blocks,
+.canvas-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.add-blocks {
+  padding-top: var(--editor-inset, 16px);
+  border-top: 1px solid var(--editor-line, var(--border));
+}
+
+.add-blocks button,
+.canvas-footer button {
+  min-height: 48px;
+}
+
+.block-status {
+  margin: 12px 0;
+}
+
+.empty-canvas {
+  grid-column: 1/-1;
+  border: 1px dashed var(--editor-field-line, var(--border-strong));
+  padding: 24px;
+}
+@media (max-width: 1250px) {
+  .canvas {
+    padding: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .block-card {
+    grid-column: 1/-1;
+  }
+}
+
+:host(.step-layout) .canvas {
+  padding: 16px;
+}

@@ -1,0 +1,134 @@
+.existing-scroll {
+  position: relative;
+  max-width: 100%;
+}
+.existing {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+}
+.existing caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  color: var(--muted);
+}
+.existing th,
+.existing td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--editor-line);
+}
+.existing thead th {
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.existing tbody th {
+  font-weight: 600;
+  min-width: 0;
+}
+.existing .leise {
+  color: var(--muted);
+}
+.existing .rechts {
+  text-align: left;
+  white-space: normal;
+}
+.existing .rechts button,
+.existing .rechts a.knopf {
+  margin: 0 0.4rem 0.4rem 0;
+}
+
+/* One semantic table and one set of actions at every viewport width. */
+.existing th,
+.existing td {
+  overflow-wrap: anywhere;
+}
+.cell-label {
+  display: none;
+}
+.existing thead th:nth-child(1) {
+  width: 14%;
+}
+.existing thead th:nth-child(2) {
+  width: 25%;
+}
+.existing thead th:nth-child(3) {
+  width: 12%;
+}
+.existing thead th:nth-child(4) {
+  width: 17%;
+}
+.existing thead th:nth-child(5) {
+  width: 10%;
+}
+.existing thead th:nth-child(6) {
+  width: 22%;
+}
+@media (max-width: 1199px) {
+  .existing,
+  .existing caption,
+  .existing tbody {
+    display: block;
+  }
+  .existing thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .existing tbody {
+    display: grid;
+    gap: 1rem;
+  }
+  .existing tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1rem;
+    border: 1px solid var(--editor-line);
+    border-radius: var(--editor-radius);
+    background: var(--surface);
+    gap: 1rem;
+  }
+  .existing tbody th,
+  .existing tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .existing tbody th,
+  .existing tbody td:first-child,
+  .existing .rechts {
+    grid-column: 1 / -1;
+  }
+  .cell-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .existing tbody .rechts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-top: 1px solid var(--editor-line);
+    padding-top: 0.75rem;
+  }
+  .existing .rechts .cell-label {
+    flex-basis: 100%;
+  }
+  .existing .rechts button,
+  .existing .rechts a.knopf {
+    margin: 0;
+    max-width: 100%;
+  }
+}
+@media (max-width: 479px) {
+  .existing tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,1345 @@
+<div class="editorial">
+  @for (catalog of dataCatalogs; track catalog.id) {
+    @if (dataCatalogState()[catalog.id] === 'error') {
+      <div class="caveat" data-catalog-error role="alert">
+        <p>{{ catalog.label }} konnten nicht geladen werden. Ihre Eingaben bleiben erhalten.</p>
+        <button type="button" (click)="loadDataCatalog(catalog.id)">
+          {{ catalog.label }} erneut laden
+        </button>
+      </div>
+    }
+  }
+  @if (centralMode && !globalAdmin() && !ownerOrganizations().length) {
+    <p class="caveat" role="status">Ihrem Konto ist keine Organisation zur Verwaltung zugeordnet</p>
+  }
+  @if (saveError(); as error) {
+    <div #actionError tabindex="-1" class="problems" role="alert">
+      <p>{{ error }}</p>
+      @if (draft() && !centralIssue()) {
+        <button type="button" [disabled]="saving() || centralCreateBlocked()" (click)="save(false)">
+          Speichern erneut versuchen
+        </button>
+      }
+    </div>
+  }
+  @if (!draft()) {
+    <header class="header">
+      <div>
+        <h1 #managementHeading tabindex="-1">Themenansichten verwalten</h1>
+        @if (message(); as m) {
+          <p class="confirmation" role="status">{{ m }}</p>
+        }
+        <p class="caveat" [hidden]="centralMode">
+          Hier stellt die Fachseite zusammen, was Lesende in KomMonitor Kompakt sehen. Die Zahlen
+          schreiben Sie nicht selbst, die rechnet die Anwendung aus den Daten.
+        </p>
+      </div>
+      <p class="tools">
+        <button
+          type="button"
+          class="haupt"
+          [disabled]="centralMode && !globalAdmin() && !ownerOrganizations().length"
+          (click)="neu()"
+        >
+          Neue Themenansicht
+        </button>
+        @if (centralMode) {
+          <button type="button" [disabled]="loading() || saving()" (click)="refreshList()">
+            {{ loading() ? 'Liste wird geladen' : 'Zentrale Liste aktualisieren' }}
+          </button>
+        }
+        @if (!centralMode) {
+          <button type="button" (click)="reset()">Zurücksetzen</button>
+        }
+        <a class="knopf" routerLink="/">Zur Übersicht</a>
+      </p>
+    </header>
+  }
+  @if (!draft()) {
+    <!-- List of all topic views. -->
+    <div class="existing-scroll" role="region" aria-label="Themenansichten">
+      <table class="existing" role="table">
+        <caption>
+          {{
+            managementViews().length
+          }}
+          Themenansichten
+        </caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Stand</th>
+            <th scope="col" role="columnheader">Frage</th>
+            <th scope="col" role="columnheader">Themenfeld</th>
+            <th scope="col" role="columnheader">Indikator</th>
+            <th scope="col" role="columnheader">Geprüft</th>
+            <th scope="col" role="columnheader"><span class="visually-hidden">Aktionen</span></th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          @for (a of managementViews(); track a.id) {
+            <tr role="row">
+              <td role="cell">
+                <span class="cell-label" aria-hidden="true">Stand</span>
+                <span class="state" [class.entwurf]="a.published === false">
+                  {{
+                    centralMode
+                      ? a.published === true
+                        ? hasDraftChanges(a)
+                          ? 'Veröffentlicht, Entwurfsänderungen'
+                          : 'Veröffentlicht'
+                        : 'Zentraler Entwurf'
+                      : a.published === false
+                        ? 'Entwurf'
+                        : 'Veröffentlicht'
+                  }}
+                </span>
+                @if (publishedVisibility(a); as visibility) {
+                  <p class="leise">{{ visibility }}</p>
+                }
+              </td>
+              <th scope="row" role="rowheader">
+                <span class="cell-label" aria-hidden="true">Frage</span>
+                {{ a.question || '(ohne Frage)' }}
+                @if (publishedQuestion(a); as question) {
+                  <p class="leise">Veröffentlichte Frage {{ question }}</p>
+                }
+              </th>
+              <td role="cell">
+                <span class="cell-label" aria-hidden="true">Themenfeld</span>{{ topicFieldOf()(a) }}
+              </td>
+              <td role="cell" class="leise">
+                <span class="cell-label" aria-hidden="true">Indikator</span>{{ a.leadIndicator }}
+              </td>
+              <td role="cell" class="leise">
+                <span class="cell-label" aria-hidden="true">Geprüft</span
+                >{{ formatDate(a.lastReviewed) }}
+              </td>
+              <td role="cell" class="rechts">
+                <span class="cell-label" aria-hidden="true">Aktionen</span>
+                @if (a.published !== false) {
+                  <a class="knopf" [routerLink]="['/ansicht', a.id]">Ansehen</a>
+                }
+                @if (canManage(a)) {
+                  <button type="button" (click)="edit(a)">Bearbeiten</button>
+                  <button
+                    type="button"
+                    class="gefahr"
+                    [disabled]="saving() || !!centralIssue()"
+                    (click)="remove(a)"
+                  >
+                    Löschen
+                  </button>
+                } @else {
+                  <span class="leise">Andere Organisation, nur ansehen</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <header class="editing-header">
+      <div>
+        <button type="button" class="back-link" (click)="close()">Alle Themenansichten</button>
+        <h1>{{ draft()!.question || 'Neue Themenansicht' }}</h1>
+      </div>
+      <div class="editing-actions tools">
+        @if (guidedStep() !== 4) {
+          <button
+            type="button"
+            class="haupt"
+            [disabled]="saving() || !!centralIssue() || centralCreateBlocked()"
+            (click)="save(false)"
+          >
+            {{ saving() ? 'Wird gespeichert' : 'Entwurf speichern' }}
+          </button>
+        }
+        <button type="button" (click)="openLargePreview()">Lokale Vorschau</button>
+      </div>
+    </header>
+    <div class="editing-status">
+      <span class="state" [class.entwurf]="draft()!.published === false">{{
+        draft()!.published === false ? 'Entwurf' : 'Veröffentlicht'
+      }}</span>
+      @if (publishedVisibility(draft()!); as visibility) {
+        <span>{{ visibility }}</span>
+      }
+      @if (message(); as m) {
+        <span #actionStatus tabindex="-1" class="confirmation" role="status">{{ m }}</span>
+      } @else {
+        <span role="status">{{
+          changed()
+            ? 'Ungespeicherte Änderungen'
+            : centralMode
+              ? 'Zentral gespeichert'
+              : 'Lokal gespeichert'
+        }}</span>
+      }
+    </div>
+    @if (centralMode && draft()!.published === true) {
+      <p class="field-note">
+        Entwurfsänderungen werden erst nach erneuter Freigabe veröffentlicht.
+      </p>
+      <details class="editor-tools">
+        <summary>Weitere Aktionen</summary>
+        <p class="tools">
+          <button type="button" [disabled]="saving()" (click)="copyLink()">Link kopieren</button>
+        </p>
+      </details>
+    }
+
+    <app-editor-step-navigation
+      [steps]="steps"
+      [current]="guidedStep()"
+      (choose)="goToStep($event)"
+    />
+    <div class="workbench">
+      <form #editorForm class="workspace" (submit)="$event.preventDefault()">
+        <aside class="inspector" aria-label="Eigenschaften">
+          <div
+            class="inspector-tabs"
+            [hidden]="guidedStep() > 2"
+            role="tablist"
+            aria-label="Eigenschaften bearbeiten"
+          >
+            <button
+              id="tab-content"
+              type="button"
+              role="tab"
+              [attr.aria-selected]="inspectorTab() === 'content'"
+              aria-controls="inspector-content"
+              (click)="setInspectorTab('content')"
+              (keydown)="tabKey($event, 'content')"
+            >
+              Inhalt
+            </button>
+            <button
+              id="tab-data"
+              type="button"
+              role="tab"
+              [attr.aria-selected]="inspectorTab() === 'data'"
+              aria-controls="inspector-data"
+              (click)="setInspectorTab('data')"
+              (keydown)="tabKey($event, 'data')"
+            >
+              Daten
+            </button>
+            <button
+              id="tab-media"
+              type="button"
+              role="tab"
+              [attr.aria-selected]="inspectorTab() === 'media'"
+              aria-controls="inspector-media"
+              (click)="setInspectorTab('media')"
+              (keydown)="tabKey($event, 'media')"
+            >
+              Medien und Hinweise
+            </button>
+          </div>
+          <div class="form inspector-body">
+            <p class="step-count">Schritt {{ guidedStep() + 1 }} von {{ steps.length }}</p>
+            <h2 #stepHeading tabindex="-1">{{ steps[guidedStep()] }}</h2>
+            <p>{{ stepHints[guidedStep()] }}</p>
+            <div class="context-section" data-step-divider aria-hidden="true"></div>
+            @if (centralMode && !draftHasServerSnapshot() && globalAdmin()) {
+              <label for="owner-organization">
+                <span>Eigentümerorganisation</span>
+                <input
+                  id="owner-organization"
+                  name="ownerOrganization"
+                  type="text"
+                  required
+                  [ngModel]="selectedOwnerOrganization()"
+                  (ngModelChange)="selectedOwnerOrganization.set($event)"
+                  [disabled]="saving()"
+                />
+              </label>
+            } @else if (
+              centralMode && !draftHasServerSnapshot() && ownerOrganizations().length > 1
+            ) {
+              <label for="owner-organization">
+                <span>Eigentümerorganisation</span>
+                <select
+                  id="owner-organization"
+                  name="ownerOrganization"
+                  [ngModel]="selectedOwnerOrganization()"
+                  (ngModelChange)="selectedOwnerOrganization.set($event)"
+                  [disabled]="saving()"
+                >
+                  <option value="">Bitte wählen</option>
+                  @for (organization of ownerOrganizations(); track organization) {
+                    <option [value]="organization">{{ organization }}</option>
+                  }
+                </select>
+              </label>
+            }
+            @if (selectedBlock()) {
+              <p class="field-note">
+                {{
+                  selectedBlock() === 'interpretation' || selectedBlock() === 'media'
+                    ? 'Inhalt dieses Blocks bearbeiten.'
+                    : 'Die Datenwahl gilt für alle Datenblöcke dieser Ansicht.'
+                }}
+              </p>
+            }
+            @if (validationVisible() && guidedStep() !== 4) {
+              @for (problem of maengel(); track problem.message) {
+                <p class="field-error">
+                  <button type="button" (click)="focusProblem(problem)">
+                    {{ problem.message }}
+                  </button>
+                </p>
+              }
+            }
+            <fieldset
+              class="editor-fields"
+              id="inspector-content"
+              role="tabpanel"
+              aria-labelledby="tab-content"
+              [hidden]="guidedStep() > 2 || inspectorTab() !== 'content'"
+            >
+              <legend class="visually-hidden">Frage</legend>
+
+              <label class="editor-field">
+                <span>Themenfeld</span>
+                <select
+                  [ngModel]="selectedTopicField()"
+                  name="themenfeldAuswahl"
+                  required
+                  aria-required="true"
+                  [attr.aria-invalid]="fieldProblem('themenfeldAuswahl') ? 'true' : null"
+                  [attr.aria-describedby]="
+                    fieldProblem('themenfeldAuswahl') ? 'themenfeldAuswahl-error' : null
+                  "
+                  (ngModelChange)="chooseTopicField($event)"
+                >
+                  <option value="">Bitte Themenfeld auswählen</option>
+                  @for (t of themenfelder(); track t) {
+                    <option [value]="t">{{ t }}</option>
+                  }
+                </select>
+                @if (fieldProblem('themenfeldAuswahl'); as problem) {
+                  <small class="field-error-text" id="themenfeldAuswahl-error">{{ problem }}</small>
+                }
+                <small
+                  >Hauptthemen für Indikatoren aus KomMonitor. Bitte wählen Sie ein Themenfeld
+                  aus.</small
+                >
+                @if (topicStatus()) {
+                  <small role="status">{{ topicStatus() }}</small>
+                } @else if (!themenfelder().length) {
+                  <small role="status">Keine Themenfelder für Indikatoren verfügbar.</small>
+                }
+              </label>
+
+              @if (catalogState() === 'loading') {
+                <p class="field-note" role="status">Auswahl wird geladen.</p>
+              } @else if (catalogState() === 'error') {
+                <p class="field-note" role="status">
+                  Der Kategorienkatalog konnte nicht geladen werden. Vorhandene Zuordnungen bleiben
+                  verfügbar.
+                </p>
+                <button type="button" (click)="loadCategories()">Erneut laden</button>
+              }
+              <app-tag-search
+                class="editor-field"
+                fieldId="lebenslagen"
+                label="Lebenslagen"
+                [options]="tagChoices().lifeSituations"
+                [selected]="draft()!.lifeSituations ?? []"
+                [note]="
+                  catalogState() === 'ready' && !tagChoices().lifeSituations.length
+                    ? 'Diese Installation liefert derzeit keine Lebenslagen.'
+                    : ''
+                "
+                placeholder="Lebenslage suchen oder auswählen"
+                (selectionToggle)="toggleTag('lifeSituations', $event.value, $event.on)"
+              />
+              <app-tag-search
+                class="editor-field"
+                fieldId="alterskohorten"
+                label="Alterskohorten"
+                [options]="tagChoices().ageCohorts"
+                [selected]="draft()!.ageCohorts ?? []"
+                [note]="
+                  catalogState() === 'ready' && !tagChoices().ageCohorts.length
+                    ? 'Diese Installation liefert derzeit keine Alterskohorten.'
+                    : ''
+                "
+                placeholder="Alterskohorte suchen oder auswählen"
+                (selectionToggle)="toggleTag('ageCohorts', $event.value, $event.on)"
+              />
+
+              <label class="editor-field">
+                <span>Frage</span>
+                <input
+                  type="text"
+                  [ngModel]="draft()!.question"
+                  name="frage"
+                  [attr.aria-invalid]="fieldProblem('frage') ? 'true' : null"
+                  [attr.aria-describedby]="fieldProblem('frage') ? 'frage-error' : null"
+                  (ngModelChange)="set('question', $event)"
+                  placeholder="Wo leben besonders viele Kinder und Jugendliche?"
+                />
+                @if (fieldProblem('frage'); as problem) {
+                  <small class="field-error-text" id="frage-error">{{ problem }}</small>
+                }
+                <small>Eine konkrete Frage mit Fragezeichen.</small>
+              </label>
+
+              <label class="editor-field">
+                <span>Kurzbeschreibung für die Übersicht</span>
+                <textarea
+                  rows="3"
+                  [ngModel]="draft()!.teaser"
+                  name="anriss"
+                  [attr.aria-invalid]="fieldProblem('anriss') ? 'true' : null"
+                  [attr.aria-describedby]="fieldProblem('anriss') ? 'anriss-error' : null"
+                  (ngModelChange)="set('teaser', $event)"
+                ></textarea>
+                @if (fieldProblem('anriss'); as problem) {
+                  <small class="field-error-text" id="anriss-error">{{ problem }}</small>
+                }
+                <small>Zwei Zeilen für die Kachel auf der Startseite.</small>
+              </label>
+            </fieldset>
+            <fieldset
+              class="editor-fields"
+              id="inspector-data"
+              role="tabpanel"
+              aria-labelledby="tab-data"
+              [hidden]="guidedStep() > 2 || inspectorTab() !== 'data'"
+            >
+              <legend class="visually-hidden">Antwort</legend>
+              @if (topicStatus()) {
+                <p class="field-note" role="status">{{ topicStatus() }}</p>
+              }
+
+              <app-indicator-selection
+                class="editor-field"
+                [selections]="selectedIndicators()"
+                [leadSelectionKey]="draft()!.leadIndicator ? 'lead' : null"
+                [indicators]="indicators()"
+                [topics]="topics()"
+                [topicField]="selectedTopicField()"
+                [spatialLevels]="spatialLevels()"
+                [spatialLevel]="draft()!.spatialLevel"
+                [year]="effectiveYear()"
+                [companionBlocked]="companionBlocked()"
+                [excludedIds]="excludedIndicatorIds()"
+                [error]="fieldProblem('leit')"
+                [resetKey]="searchRevision()"
+                (selectionChange)="addSelection($event)"
+                (remove)="removeIndicator($event)"
+              >
+                <label class="editor-field">
+                  <span>Raumebene</span>
+                  <select
+                    [ngModel]="draft()!.spatialLevel ?? ''"
+                    name="raumebene"
+                    [disabled]="!lead()"
+                    [attr.aria-invalid]="fieldProblem('raumebene') ? 'true' : null"
+                    [attr.aria-describedby]="fieldProblem('raumebene') ? 'raumebene-error' : null"
+                    (ngModelChange)="set('spatialLevel', $event || undefined)"
+                  >
+                    <option value="">Raumebene wählen</option>
+                    @if (unavailableSelectedLevel()) {
+                      <option [value]="draft()!.spatialLevel">
+                        {{ draft()!.spatialLevel }} (nicht verfügbar)
+                      </option>
+                    }
+                    @for (e of availableLevels(); track e.id) {
+                      <option [value]="e.name">{{ e.name }}</option>
+                    }
+                  </select>
+                  @if (fieldProblem('raumebene'); as problem) {
+                    <small class="field-error-text" id="raumebene-error">{{ problem }}</small>
+                  }
+                </label>
+
+                <label class="editor-field">
+                  <span>Datenstand</span>
+                  <select
+                    [ngModel]="draft()!.year ?? ''"
+                    name="jahr"
+                    [disabled]="!draft()!.spatialLevel || !lead()"
+                    [attr.aria-invalid]="fieldProblem('jahr') ? 'true' : null"
+                    [attr.aria-describedby]="fieldProblem('jahr') ? 'jahr-error' : null"
+                    (ngModelChange)="setYear($event)"
+                  >
+                    <option value="">Neuester verfügbarer Datenstand</option>
+                    @if (unavailableSelectedYear()) {
+                      <option [value]="draft()!.year">{{ draft()!.year }} (nicht verfügbar)</option>
+                    }
+                    @for (j of moeglicheJahre(); track j) {
+                      <option [value]="j">{{ j }}</option>
+                    }
+                  </select>
+                  @if (fieldProblem('jahr'); as problem) {
+                    <small class="field-error-text" id="jahr-error">{{ problem }}</small>
+                  }
+                  <small
+                    >Ohne Festlegung wird das neueste verfügbare Jahr verwendet. Die Auswahl erfolgt
+                    jahresweise. Stichtage stehen unter Fachliche Angaben.</small
+                  >
+                </label>
+              </app-indicator-selection>
+              <section class="editor-field editor-fields" aria-labelledby="time-source-heading">
+                <h3 id="time-source-heading">Zeitreihe</h3>
+                <label class="editor-field">
+                  <span class="visually-hidden">Zeitreihenquelle</span>
+                  <select
+                    name="zeitreihenquelle"
+                    [attr.aria-invalid]="fieldProblem('zeitreihenquelle') ? 'true' : null"
+                    [attr.aria-describedby]="
+                      fieldProblem('zeitreihenquelle') ? 'zeitreihenquelle-error' : null
+                    "
+                    [ngModel]="sourceMode()"
+                    [disabled]="!!companionBlocked()"
+                    (ngModelChange)="setSourceKind($event)"
+                  >
+                    <option value="">Keine Quelle zugeordnet</option>
+                    @if (regionalSourceKinds().includes('regionalSum')) {
+                      <option value="regionalSum">Regionale Summe</option>
+                    }
+                    @if (regionalSourceKinds().includes('regionalAverage')) {
+                      <option value="regionalAverage">Regionaler Durchschnitt</option>
+                    }
+                    @if (unavailableRegionalSource()) {
+                      <option [value]="$any(draft()!.timeSeriesSource).field">
+                        Gespeicherte regionale Quelle (keine verfügbaren Zahlen)
+                      </option>
+                    }
+                    <option value="area">Bewusst gewähltes Gebiet</option>
+                  </select>
+                  @if (fieldProblem('zeitreihenquelle'); as problem) {
+                    <small class="field-error-text" id="zeitreihenquelle-error">{{
+                      problem
+                    }}</small>
+                  }
+                  <small
+                    >Regionale Werte nur bei fachlich bestätigter Zuordnung wählen. Ohne Quelle wird
+                    keine Zeitreihe angezeigt.</small
+                  >
+                </label>
+                @if (draft()!.timeSeriesSource) {
+                  <button type="button" (click)="setSourceKind('')">
+                    Zeitreihenquelle entfernen
+                  </button>
+                }
+                @if (sourceCompatibilityIssue(); as problem) {
+                  <p class="field-note" role="status">{{ problem }}</p>
+                }
+                @if (unavailableRegionalSource()) {
+                  <p class="field-note" role="status">
+                    Die gespeicherte regionale Quelle enthält keine verfügbaren Zahlen. Wählen Sie
+                    eine andere Quelle oder entfernen Sie die Zuordnung.
+                  </p>
+                }
+                @if (sourceMode() === 'area') {
+                  <label class="editor-field">
+                    <span>Gebiet der gewählten Raumebene</span>
+                    <select
+                      name="zeitreihengebiet"
+                      [disabled]="previewDataState() !== 'ready' || !sourceAreas().length"
+                      [attr.aria-describedby]="
+                        sourceAreaStatus() ? 'zeitreihengebiet-status' : null
+                      "
+                      [ngModel]="
+                        draft()!.timeSeriesSource?.kind === 'area'
+                          ? $any(draft()!.timeSeriesSource).areaId
+                          : ''
+                      "
+                      (ngModelChange)="setSourceArea($event)"
+                    >
+                      <option value="">Gebiet wählen</option>
+                      @if (sourceAreaOutsideSelection()) {
+                        <option [value]="$any(draft()!.timeSeriesSource).areaId">
+                          {{ draft()!.timeSeriesSource!.label }} (gespeicherte Quelle)
+                        </option>
+                      }
+                      @for (row of sourceAreas(); track row.area.id) {
+                        <option [value]="row.area.id">{{ row.area.name }}</option>
+                      }
+                    </select>
+                    @if (sourceAreaStatus(); as status) {
+                      <small id="zeitreihengebiet-status" role="status">{{ status }}</small>
+                    }
+                  </label>
+                  @if (
+                    previewDataState() === 'error' ||
+                    (previewDataState() === 'ready' && !sourceAreas().length)
+                  ) {
+                    <button type="button" (click)="retrySourceAreas()">Gebiete erneut laden</button>
+                  }
+                }
+                @if (draft()!.timeSeriesSource; as source) {
+                  <label class="editor-field">
+                    <span>Beschriftung der Zeitreihenquelle</span>
+                    <input
+                      name="zeitreihenbeschriftung"
+                      [attr.aria-invalid]="fieldProblem('zeitreihenbeschriftung') ? 'true' : null"
+                      [attr.aria-describedby]="
+                        fieldProblem('zeitreihenbeschriftung')
+                          ? 'zeitreihenbeschriftung-error'
+                          : null
+                      "
+                      [ngModel]="source.label"
+                      (ngModelChange)="setSourceLabel($event)"
+                      required
+                    />
+                    @if (fieldProblem('zeitreihenbeschriftung'); as problem) {
+                      <small class="field-error-text" id="zeitreihenbeschriftung-error">{{
+                        problem
+                      }}</small>
+                    }
+                  </label>
+                }
+              </section>
+              <div class="statement-input editor-field">
+                <label for="key-statement-input">Das Wichtigste in einem Satz</label>
+                <p class="field-note" id="placeholder-instructions">
+                  {{ statementHelp() }}
+                </p>
+                <div class="statement-editor">
+                  @if (statementPlaceholders().length) {
+                    <div class="placeholder" role="group" aria-label="Datenplatzhalter einfügen">
+                      @for (p of statementPlaceholders(); track p.mark) {
+                        <button
+                          type="button"
+                          [title]="
+                            p.explanation +
+                            ' Aktueller Wert ' +
+                            p.displayValue +
+                            ' (' +
+                            p.mark +
+                            ')'
+                          "
+                          [attr.aria-label]="
+                            p.label +
+                            '. ' +
+                            p.displayValue +
+                            '. ' +
+                            p.explanation +
+                            ' (' +
+                            p.mark +
+                            ')'
+                          "
+                          (click)="insertPlaceholder(kern, p.mark)"
+                        >
+                          <span>{{ p.label }}</span>
+                          <span class="placeholder-value">{{ p.displayValue }}</span>
+                        </button>
+                      }
+                    </div>
+                  }
+                  <textarea
+                    id="key-statement-input"
+                    rows="5"
+                    #kern
+                    [ngModel]="draft()!.keyStatement"
+                    name="kernaussage"
+                    placeholder="Beschreiben Sie hier die wichtigste Aussage zu den Daten."
+                    [attr.aria-invalid]="
+                      fieldProblem('kernaussage') || unavailableStatementTokens().length
+                        ? 'true'
+                        : null
+                    "
+                    [attr.aria-describedby]="
+                      (fieldProblem('kernaussage')
+                        ? 'placeholder-instructions kernaussage-error'
+                        : 'placeholder-instructions') +
+                      (unavailableStatementTokens().length ? ' statement-token-status' : '')
+                    "
+                    (ngModelChange)="set('keyStatement', $event)"
+                  ></textarea>
+                </div>
+                @if (unavailableStatementTokens().length) {
+                  <p class="field-error-text" id="statement-token-status" role="status">
+                    Derzeit nicht belegte Platzhalter
+                    @for (name of unavailableStatementTokens(); track name) {
+                      <span>{{ '{' + name + '}' }} </span>
+                    }
+                    . Datenwahl prüfen oder Platzhalter entfernen. Als Entwurf speichern bleibt
+                    möglich.
+                  </p>
+                }
+                @if (outdatedStatementThreshold()) {
+                  <p class="field-note">
+                    Der gespeicherte Platzhalter {{ '{deutlichDarueber}' }} zählt Gebiete oberhalb
+                    des 1,25-fachen Gebietsmittelwerts. Diese feste historische Schwelle ist keine
+                    fachlich bestätigte Bewertung und wird nicht mehr zum Einfügen angeboten.
+                  </p>
+                }
+                @if (fieldProblem('kernaussage'); as problem) {
+                  <small class="field-error-text" id="kernaussage-error">{{ problem }}</small>
+                }
+              </div>
+
+              @if (georesources().length) {
+                <section class="context-section" aria-labelledby="location-selection-heading">
+                  <h3 id="location-selection-heading">Standorte auf der Karte</h3>
+                  <p class="field-note">
+                    Ausgewählte Standorte erscheinen als Punkte auf der Karte.
+                  </p>
+                  <ul class="place-choice">
+                    @for (g of georesources(); track g.id) {
+                      <li>
+                        <label class="checkmark">
+                          <input
+                            type="checkbox"
+                            [checked]="isChosen(g.name)"
+                            (change)="togglePlaces(g.name, $any($event.target).checked)"
+                          />
+                          <span>{{ g.name }}</span>
+                        </label>
+                        @if (g.description) {
+                          <span class="erlaeuterung">{{ g.description }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
+              <section class="context-section" aria-labelledby="value-assessment-heading">
+                <h3 id="value-assessment-heading">Werte einordnen</h3>
+                @let assessment = draft()!.thresholds;
+                <p class="tools assessment-actions">
+                  <span>{{
+                    assessment ? 'Eigene Einordnung aktiv' : 'Keine eigene Einordnung'
+                  }}</span>
+                  @if (assessment) {
+                    <button class="gefahr" type="button" (click)="removeThresholds()">
+                      Einordnung entfernen
+                    </button>
+                  } @else {
+                    <button type="button" (click)="addThresholds()">Einordnung hinzufügen</button>
+                  }
+                </p>
+                <p class="field-note">
+                  @if (assessment) {
+                    Grenzen selbst festlegen.
+                    @if (assessment.lowerBound === 0 && assessment.upperBound === 0) {
+                      Die Startwerte 0 und 0 sind keine fachliche Empfehlung.
+                    } @else {
+                      Die Grenzen werden nicht aus der Datenquelle übernommen.
+                    }
+                  } @else {
+                    Ohne eigene Einordnung bleiben die Werte neutral. Grenzen werden nicht aus der
+                    Datenquelle übernommen.
+                  }
+                </p>
+                <div class="threshold-fields">
+                  <label class="editor-field">
+                    <span>Untere Grenze</span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      [ngModel]="assessment?.lowerBound ?? null"
+                      [disabled]="!assessment"
+                      name="unten"
+                      (ngModelChange)="setThreshold('lowerBound', $event)"
+                    />
+                  </label>
+                  <label class="editor-field">
+                    <span>Obere Grenze</span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      [ngModel]="assessment?.upperBound ?? null"
+                      [disabled]="!assessment"
+                      name="oben"
+                      (ngModelChange)="setThreshold('upperBound', $event)"
+                    />
+                  </label>
+                </div>
+                @if (assessment; as s) {
+                  @if (s.lowerBound < s.upperBound) {
+                    <p class="field-note assessment-range">
+                      Niedrig bis
+                      {{ s.lowerBound.toLocaleString('de-DE', { maximumFractionDigits: 20 }) }},
+                      mittel dazwischen, hoch ab
+                      {{ s.upperBound.toLocaleString('de-DE', { maximumFractionDigits: 20 }) }}.
+                    </p>
+                  }
+                  <app-rating-choice
+                    class="editor-group"
+                    [value]="s.favourable"
+                    (selection)="setRating($event)"
+                  />
+                  @if (s.favourable === 'none') {
+                    <div class="threshold-fields threshold-wording editor-group">
+                      <label class="editor-field">
+                        <span>Niedrige Werte</span>
+                        <input
+                          type="text"
+                          [ngModel]="s.wording?.low ?? ''"
+                          name="bu"
+                          (ngModelChange)="setWording('low', $event)"
+                        />
+                      </label>
+                      <label class="editor-field">
+                        <span>Mittlere Werte</span>
+                        <input
+                          type="text"
+                          [ngModel]="s.wording?.middle ?? ''"
+                          name="bm"
+                          (ngModelChange)="setWording('middle', $event)"
+                        />
+                      </label>
+                      <label class="editor-field">
+                        <span>Hohe Werte</span>
+                        <input
+                          type="text"
+                          [ngModel]="s.wording?.high ?? ''"
+                          name="bo"
+                          (ngModelChange)="setWording('high', $event)"
+                        />
+                      </label>
+                    </div>
+                  }
+                }
+              </section>
+            </fieldset>
+            <fieldset
+              class="editor-fields"
+              id="inspector-media"
+              role="tabpanel"
+              aria-labelledby="tab-media"
+              [hidden]="guidedStep() > 2 || inspectorTab() !== 'media'"
+            >
+              <legend class="visually-hidden">Medien und Hinweise</legend>
+              <section class="editor-fields" aria-label="Texteinordnung">
+                <label class="editor-field">
+                  <span>Deutung</span>
+                  <textarea
+                    rows="4"
+                    [ngModel]="draft()!.interpretation"
+                    name="deutung"
+                    (ngModelChange)="set('interpretation', $event)"
+                  ></textarea>
+                  <small>Was bedeutet das fachlich? Hier steht Ihre Einordnung.</small>
+                </label>
+
+                <label class="editor-field">
+                  <span>Hinweis</span>
+                  <textarea
+                    rows="3"
+                    [ngModel]="draft()!.caveat"
+                    name="hinweis"
+                    (ngModelChange)="set('caveat', $event)"
+                  ></textarea>
+                  <small>Grenzen des Indikators, die Lesende kennen müssen.</small>
+                </label>
+              </section>
+
+              <section class="context-section" aria-label="Medieninhalt">
+                <h3>Medieninhalt</h3>
+                @if (!mediaEditor() && !draft()!.media) {
+                  <p>Ein Medium pro Themenansicht.</p>
+                  <p class="tools">
+                    @for (kind of mediaKinds; track kind.kind) {
+                      <button
+                        type="button"
+                        [disabled]="uploading() || pendingMediaChanges()"
+                        (click)="addMedia(kind.kind)"
+                      >
+                        {{ kind.knopf }}
+                      </button>
+                    }
+                  </p>
+                }
+              </section>
+              @if (mediaEditor(); as m) {
+                <fieldset
+                  class="subblock editor-fields"
+                  data-media-form
+                  aria-labelledby="media-form-title"
+                  [disabled]="uploading()"
+                >
+                  @if (m.kind === 'external') {
+                    <div class="editing-header" data-media-header>
+                      <h3 class="media-form-title" id="media-form-title">
+                        Weiterführender Link {{ editingMedia() ? 'bearbeiten' : 'vorbereiten' }}
+                      </h3>
+                    </div>
+                    <p class="subblock-note">
+                      Externe Inhalte werden erst nach Ihrer Auswahl von Vorschau laden geöffnet.
+                    </p>
+                  } @else {
+                    <span class="visually-hidden" id="media-form-title"
+                      >{{ mediaTitle(m.kind) }} bearbeiten</span
+                    >
+                  }
+                  @if (centralMode && (m.kind ?? 'image') === 'image') {
+                    <label class="editor-field">
+                      <span>Bild hochladen oder ersetzen</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        [disabled]="
+                          uploading() || saving() || uploadUncertain() || !!centralIssue()
+                        "
+                        aria-describedby="central-upload-help central-upload-status"
+                        (change)="selectImage($event)"
+                      />
+                    </label>
+                    <p id="central-upload-help" class="subblock-note">
+                      PNG, JPEG oder WebP, höchstens 5 MiB. Die Servergrenze bleibt maßgeblich.
+                    </p>
+                    @if (selectedImage()) {
+                      <app-editor-media-preview [media]="m" [localImage]="selectedImagePreview()" />
+                    }
+                    @if (m.media; as reference) {
+                      <app-central-image
+                        [reference]="reference"
+                        [viewId]="draft()!.id"
+                        [altText]="m.altText"
+                      />
+                    }
+                  }
+
+                  <label class="editor-field">
+                    <span>
+                      @switch (m.kind ?? 'image') {
+                        @case ('video') {
+                          Adresse der Videodatei
+                        }
+                        @case ('external') {
+                          Adresse des weiterführenden Links
+                        }
+                        @default {
+                          Bildadresse
+                        }
+                      }
+                    </span>
+                    <input
+                      type="text"
+                      [ngModel]="m.source ?? ''"
+                      name="quelle"
+                      [attr.aria-invalid]="fieldProblem('quelle') ? 'true' : null"
+                      [attr.aria-describedby]="fieldProblem('quelle') ? 'quelle-error' : null"
+                      (ngModelChange)="setMedia('source', $event)"
+                      placeholder="https://..."
+                    />
+                    @if (fieldProblem('quelle'); as problem) {
+                      <small class="field-error-text" id="quelle-error">{{ problem }}</small>
+                    }
+                    <small> HTTP, HTTPS oder relativer Dateipfad. </small>
+                  </label>
+
+                  @if (m.kind === 'video') {
+                    <label class="editor-field">
+                      <span>Untertiteldatei</span>
+                      <input
+                        type="text"
+                        [ngModel]="m.captionsFile ?? ''"
+                        name="untertitel"
+                        [attr.aria-invalid]="fieldProblem('untertitel') ? 'true' : null"
+                        [attr.aria-describedby]="
+                          fieldProblem('untertitel') ? 'untertitel-error' : null
+                        "
+                        (ngModelChange)="setMedia('captionsFile', $event)"
+                        placeholder="https://... .vtt"
+                      />
+                      @if (fieldProblem('untertitel'); as problem) {
+                        <small class="field-error-text" id="untertitel-error">{{ problem }}</small>
+                      }
+                      <small>
+                        Pflicht für Videos mit Ton. Ohne Untertitel darf die Ansicht nicht
+                        veröffentlicht werden, das verlangt WCAG 2.1.
+                      </small>
+                    </label>
+                  }
+
+                  <label class="editor-field">
+                    <span>
+                      @if (m.kind === 'external' || m.kind === 'video') {
+                        Beschriftung
+                      } @else {
+                        Bildunterschrift
+                      }
+                    </span>
+                    <input
+                      type="text"
+                      [ngModel]="m.caption"
+                      name="bildunterschrift"
+                      [attr.aria-invalid]="fieldProblem('bildunterschrift') ? 'true' : null"
+                      [attr.aria-describedby]="
+                        fieldProblem('bildunterschrift') ? 'bildunterschrift-error' : null
+                      "
+                      (ngModelChange)="setMedia('caption', $event)"
+                    />
+                    @if (fieldProblem('bildunterschrift'); as problem) {
+                      <small class="field-error-text" id="bildunterschrift-error">{{
+                        problem
+                      }}</small>
+                    }
+                    <small>Steht sichtbar darunter.</small>
+                  </label>
+
+                  <label class="editor-field">
+                    <span>Textalternative</span>
+                    <textarea
+                      rows="2"
+                      [ngModel]="m.altText"
+                      name="textalternative"
+                      [attr.aria-invalid]="fieldProblem('textalternative') ? 'true' : null"
+                      [attr.aria-describedby]="
+                        fieldProblem('textalternative') ? 'textalternative-error' : null
+                      "
+                      (ngModelChange)="setMedia('altText', $event)"
+                    ></textarea>
+                    @if (fieldProblem('textalternative'); as problem) {
+                      <small class="field-error-text" id="textalternative-error">{{
+                        problem
+                      }}</small>
+                    }
+                    <small>
+                      @switch (m.kind ?? 'image') {
+                        @case ('video') {
+                          Beschreibt, was im Video zu sehen ist, für Menschen, die es nicht sehen
+                          können.
+                        }
+                        @case ('external') {
+                          Beschreibt, was der externe Inhalt zeigt, für Menschen, die ihn nicht
+                          sehen oder nicht laden können.
+                        }
+                        @default {
+                          Beschreibt das Bild für Menschen, die es nicht sehen können.
+                        }
+                      }
+                      Ohne sie darf die Ansicht nicht veröffentlicht werden.
+                    </small>
+                  </label>
+
+                  @if (!selectedImagePreview()) {
+                    <app-editor-media-preview [media]="m" />
+                  }
+                  <p data-upload-status id="central-upload-status" role="status">
+                    {{ uploadStatus() }}
+                  </p>
+                  <p class="tools media-actions">
+                    <button type="button" (click)="closeMediaEditor()">Schließen</button>
+                    <button
+                      type="button"
+                      class="haupt"
+                      [disabled]="
+                        saving() || !!centralIssue() || (uploadUncertain() && !!selectedImage())
+                      "
+                      (click)="confirmMedia()"
+                    >
+                      {{
+                        uploading()
+                          ? 'Bild wird hochgeladen'
+                          : editingMedia()
+                            ? 'Änderungen übernehmen'
+                            : draft()!.media
+                              ? 'Medium ersetzen'
+                              : 'Hinzufügen'
+                      }}
+                    </button>
+                  </p>
+                </fieldset>
+              }
+              @if (draft()!.media; as added) {
+                <section class="context-section" data-added-media aria-label="Hinzugefügtes Medium">
+                  @if (added.media; as reference) {
+                    <app-central-image
+                      [reference]="reference"
+                      [viewId]="draft()!.id"
+                      [altText]="added.altText"
+                      [thumbnail]="true"
+                    />
+                  } @else if (
+                    (added.kind ?? 'image') === 'image' && mediaUrl(added.source);
+                    as imageSource
+                  ) {
+                    <p class="image-preview"><img [src]="imageSource" [alt]="added.altText" /></p>
+                  }
+                  @if (added.kind === 'video' || added.kind === 'external') {
+                    <p>{{ mediaTitle(added.kind) }} {{ added.caption }}</p>
+                  }
+                  <p class="tools">
+                    <button
+                      class="gefahr icon-button"
+                      type="button"
+                      aria-label="Medium entfernen"
+                      [disabled]="uploading() || pendingMediaChanges()"
+                      (click)="removeMedia()"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+                      </svg>
+                      <span class="visually-hidden">Medium entfernen</span>
+                    </button>
+                  </p>
+                  @if (uploadStatus() && !mediaEditor()) {
+                    <p class="visually-hidden" data-upload-status role="status">
+                      {{ uploadStatus() }}
+                    </p>
+                  }
+                </section>
+              }
+            </fieldset>
+            <section
+              class="layout-workspace"
+              [hidden]="guidedStep() !== 3"
+              aria-label="Seitenaufbau bearbeiten"
+            >
+              <app-editor-canvas
+                class="step-layout"
+                [draft]="draft()!"
+                [visibleEditorBlocks]="visibleEditorBlocks()"
+                [removedBlocks]="removedBlocks()"
+                [selectedBlock]="selectedBlock()"
+                [previewDataset]="previewDataset()"
+                [previewCharts]="previewCharts()"
+                [previewYear]="previewYear()"
+                [previewDataStatus]="previewDataStatus()"
+                [statementPreview]="statementPreview()"
+                [layoutDisabled]="layoutBlocked()"
+                [blockStatus]="blockStatus()"
+                (blockSelected)="selectBlock($event)"
+                (blockMoved)="moveBlock($event.id, $event.direction)"
+                (widthChanged)="setBlockWidth($event.id, $event.width)"
+                (blockToggled)="toggleBlock($event)"
+                (contentSelected)="selectContent()"
+              >
+              </app-editor-canvas>
+            </section>
+            <fieldset id="inspector-review" [hidden]="guidedStep() !== 4">
+              <legend class="visually-hidden">Prüfverantwortung</legend>
+              <div class="review-fields editor-fields">
+                <label class="editor-field">
+                  <span>Herausgeber</span>
+                  <input
+                    type="text"
+                    [ngModel]="draft()!.owner"
+                    name="verantwortlich"
+                    [attr.aria-invalid]="fieldProblem('verantwortlich') ? 'true' : null"
+                    [attr.aria-describedby]="
+                      fieldProblem('verantwortlich') ? 'verantwortlich-error' : null
+                    "
+                    (ngModelChange)="set('owner', $event)"
+                  />
+                  @if (fieldProblem('verantwortlich'); as problem) {
+                    <small class="field-error-text" id="verantwortlich-error">{{ problem }}</small>
+                  }
+                </label>
+                <label class="editor-field">
+                  <span>Mailadresse</span>
+                  <input
+                    type="email"
+                    [ngModel]="draft()!.ownerMail"
+                    name="mail"
+                    autocomplete="email"
+                    [attr.aria-invalid]="fieldProblem('mail') ? 'true' : null"
+                    [attr.aria-describedby]="fieldProblem('mail') ? 'mail-error' : null"
+                    (ngModelChange)="set('ownerMail', $event)"
+                    (blur)="mailTouched.set(true)"
+                  />
+                  @if (fieldProblem('mail'); as problem) {
+                    <small class="field-error-text" id="mail-error">{{ problem }}</small>
+                  }
+                </label>
+                <div class="editor-field" data-review-date>
+                  <span>Fachlich zuletzt geprüft</span>
+                  <p>
+                    {{
+                      draft()!.lastReviewed
+                        ? formatDate(draft()!.lastReviewed)
+                        : 'Noch nicht veröffentlicht'
+                    }}
+                  </p>
+                  <small class="field-note"
+                    >Wird bei erfolgreicher Veröffentlichung automatisch gesetzt.</small
+                  >
+                </div>
+              </div>
+            </fieldset>
+            @if (guidedStep() === 4) {
+              <section class="context-section" aria-label="Vorschau und PDF">
+                <h3>Vorschau und PDF</h3>
+                <p>
+                  Prüfen Sie die aktuelle Ansicht in der großen Vorschau oder laden Sie direkt hier
+                  die sichtbaren Abschnitte der Livevorschau als PDF herunter.
+                </p>
+                <div class="tools review-preview-actions">
+                  <button type="button" (click)="openLargePreview()">Große Vorschau öffnen</button>
+                  @if (draftPdf(); as pdf) {
+                    <app-pdf-export
+                      data-draft-pdf
+                      [source]="pdf.source"
+                      [state]="pdf.state"
+                      [notes]="pdf.notes"
+                      [authorize]="pdf.authorize"
+                    />
+                  }
+                </div>
+              </section>
+            }
+            @if (guidedStep() === 4) {
+              <section
+                class="context-section editor-fields"
+                aria-label="Geprüfte Ansicht bereitstellen"
+              >
+                @if (centralMode) {
+                  <app-visibility-choice
+                    [value]="!!draft()!.isPublic"
+                    [disabled]="saving() || !!centralIssue()"
+                    (selection)="setVisibility($event)"
+                  />
+                }
+              </section>
+              <section
+                class="context-section"
+                aria-labelledby="review-results-heading"
+                data-review-results
+              >
+                <h3 id="review-results-heading">Prüfergebnisse</h3>
+                @for (problem of maengel(); track problem.message) {
+                  <p class="field-error">
+                    <button type="button" (click)="focusProblem(problem)">
+                      {{ problem.message }}
+                    </button>
+                  </p>
+                } @empty {
+                  <p>Alle Pflichtangaben sind vollständig.</p>
+                }
+              </section>
+            }
+            <div class="tools step-actions">
+              @if (guidedStep() > 0) {
+                <button type="button" (click)="goToStep(guidedStep() - 1)">Zurück</button>
+              } @else {
+                <button type="button" (click)="close()">Abbrechen</button>
+              }
+              @if (guidedStep() === 4) {
+                <div
+                  class="review-save-actions"
+                  role="group"
+                  aria-label="Entwurf speichern oder veröffentlichen"
+                >
+                  <button
+                    type="button"
+                    [disabled]="saving() || !!centralIssue() || centralCreateBlocked()"
+                    (click)="save(false)"
+                  >
+                    {{ saving() ? 'Wird gespeichert' : 'Entwurf speichern' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="haupt"
+                    [disabled]="saving() || !!centralIssue() || centralCreateBlocked()"
+                    (click)="save(true)"
+                  >
+                    Veröffentlichen
+                  </button>
+                </div>
+                @if (draft()!.published === true) {
+                  <button
+                    type="button"
+                    [disabled]="saving() || !!centralIssue()"
+                    (click)="publication(false)"
+                  >
+                    Veröffentlichung zurückziehen
+                  </button>
+                }
+              }
+              @if (guidedStep() < steps.length - 1) {
+                <button type="button" class="haupt step-next" (click)="goToStep(guidedStep() + 1)">
+                  Weiter zu {{ steps[guidedStep() + 1] }}
+                </button>
+              }
+            </div>
+          </div>
+        </aside>
+      </form>
+      <aside class="live-preview ui-panel" aria-labelledby="live-preview-heading">
+        <h2 id="live-preview-heading">Livevorschau</h2>
+        <div class="frame" tabindex="0" role="region" aria-label="Entwurfsvorschau">
+          <app-topic-view
+            #liveDraftPreview
+            [authorizeExport]="authorizeDraftExport"
+            [view]="draft()!"
+            [data]="data"
+            [displayRevision]="previewReload()"
+            [blockLayout]="blockLayout()"
+            [preview]="true"
+            [designOrganization]="draftDesignOrganization()"
+            (chartPreviewChanged)="receiveChartPreview($event)"
+          />
+        </div>
+      </aside>
+    </div>
+    @if (largePreviewOpen()) {
+      <dialog
+        #previewDialog
+        class="large-preview"
+        aria-label="Große Entwurfsvorschau"
+        (close)="largePreviewOpen.set(false)"
+      >
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Vorschau schließen"
+          autofocus
+          (click)="closeLargePreview()"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+        <app-topic-view
+          [view]="draft()!"
+          [data]="data"
+          [displayRevision]="previewReload()"
+          [blockLayout]="blockLayout()"
+          [preview]="true"
+          [designOrganization]="draftDesignOrganization()"
+          [authorizeExport]="authorizeDraftExport"
+          (chartPreviewChanged)="receiveChartPreview($event)"
+        />
+      </dialog>
+    }
+  }
+</div>
+
+@if (leaveDialogOpen()) {
+  <app-unsaved-changes-dialog (decision)="resolveLeave($event)" />
+}
+
+@if (pendingBlockRemoval(); as block) {
+  <app-unsaved-changes-dialog
+    [removalLabel]="block.label"
+    (decision)="resolveBlockRemoval($event)"
+  />
+}
+
+@if (pendingPublication(); as publication) {
+  <app-unsaved-changes-dialog
+    [publicationVisibility]="
+      centralMode
+        ? publication.draft.isPublic
+          ? 'die Öffentlichkeit'
+          : 'die Organisation'
+        : 'diesen Browser'
+    "
+    (decision)="confirmPublication($event)"
+  />
+}

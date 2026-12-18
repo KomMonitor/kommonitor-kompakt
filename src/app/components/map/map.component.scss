@@ -1,0 +1,202 @@
+.map {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  font-family: var(--custom-font-family);
+  color: var(--text);
+}
+.reference {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.surface {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  aspect-ratio: 870 / 418;
+  min-height: 280px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.legend {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 1.1rem 2rem;
+}
+
+/* Place the two blocks side by side when both have enough space. */
+@container (min-width: 760px) {
+  .legend.mit-standorten {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* A border separates the place controls from the legend, even in a stacked layout. */
+.legend-block.standorte {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+@container (min-width: 760px) {
+  .legend.mit-standorten .legend-block.standorte {
+    padding-top: 0;
+    padding-left: 1.5rem;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* Stack switches so long place names remain readable. */
+.legend .places {
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.legend h4 {
+  font-size: var(--fs-h4);
+  margin: 0 0 0.45rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+.legend li {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--fs-label);
+}
+.field {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 2px;
+  border: 1px solid var(--text-muted);
+}
+.spread {
+  font-variant-numeric: tabular-nums;
+}
+.count {
+  color: var(--text-muted);
+}
+.legend .caveat {
+  grid-column: 1 / -1;
+}
+
+.caveat {
+  margin: 0.7rem 0 0;
+  font-size: var(--fs-label);
+  color: var(--text-muted);
+  max-width: 36rem;
+}
+
+/* Legend entries identify places by name, with color as a secondary cue. */
+.places {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+.places li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+}
+.places .point {
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--surface);
+  box-sizing: border-box;
+}
+
+/* Use the whole row as the target for each place toggle, including on coarse pointers. */
+.place-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 0.15rem 0.2rem;
+  border-radius: 3px;
+}
+
+.value-list {
+  margin-top: 1rem;
+  summary {
+    min-height: 44px;
+    align-content: center;
+    cursor: pointer;
+    color: var(--kommonitor-text);
+  }
+}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+caption {
+  text-align: left;
+  color: var(--text-muted);
+}
+th,
+td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.numeric-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.place-details ul {
+  padding-left: 1.25rem;
+}
+.place-details dd {
+  margin: 0 0 0.5rem;
+  white-space: pre-line;
+}
+.place-details dt {
+  font-weight: 600;
+}
+
+.place-switch:hover {
+  background: var(--surface-muted);
+}
+
+.place-switch input {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.place-symbol {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.place-switch:focus-within {
+  outline: 2px solid var(--kommonitor-text);
+  outline-offset: 1px;
+}
+
+@container (max-width: 600px) {
+  .surface {
+    aspect-ratio: 1.4;
+  }
+}

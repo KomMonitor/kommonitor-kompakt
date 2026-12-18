@@ -1,0 +1,49 @@
+@mixin choice($columns: repeat(3, minmax(0, 1fr)), $min-height: 76px) {
+  .segments {
+    display: grid;
+    grid-template-columns: $columns;
+    border: 1px solid var(--editor-field-line, var(--border-strong));
+    border-radius: var(--editor-radius, var(--radius));
+    overflow: hidden;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: $min-height;
+    padding: 8px 4px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--text);
+    background: var(--editor-paper, var(--surface));
+    cursor: pointer;
+  }
+  label + label {
+    border-left: 1px solid var(--editor-field-line, var(--border-strong));
+  }
+  label:has(input:checked) {
+    background: var(--editor-selection, var(--surface-blue));
+    color: var(--kommonitor-text);
+    box-shadow: inset 0 -3px var(--kommonitor-text);
+    font-weight: 600;
+  }
+  label:has(input:focus-visible) {
+    outline: 3px solid var(--kommonitor-text);
+    outline-offset: -3px;
+  }
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

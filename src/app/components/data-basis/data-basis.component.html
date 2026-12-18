@@ -1,0 +1,57 @@
+<section class="data-basis">
+  <details #datengrundlage>
+    <summary>
+      <span class="titel">Welche Daten stecken hinter dieser Ansicht</span>
+      <span class="count"
+        >{{ rows().length }} {{ rows().length === 1 ? 'Indikator' : 'Indikatoren' }}</span
+      >
+    </summary>
+    <p class="intro">Der erste Indikator trägt Karte und Rangliste, die weiteren ordnen ihn ein.</p>
+    <div
+      class="tabellenrahmen"
+      role="region"
+      aria-label="Indikatoren dieser Themenansicht"
+      tabindex="0"
+    >
+      <table>
+        <caption class="visually-hidden">
+          Indikatoren dieser Themenansicht
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Dargestellt als</th>
+            <th scope="col">Indikator</th>
+            <th scope="col">Einheit</th>
+            <th scope="col">Raumebene</th>
+            <th scope="col">Datenstand</th>
+            <th scope="col">Verfügbar</th>
+            <th scope="col">Gebiete mit Wert</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of rows(); track d.id) {
+            <tr>
+              <td>
+                <span class="role" [class.lead]="d.role === 'Karte und Rangliste'">{{
+                  d.role
+                }}</span>
+              </td>
+              <th scope="row">
+                {{ d.name }}
+                @if (d.interpretation) {
+                  <span class="deutungshinweis">{{ d.interpretation }}</span>
+                }
+              </th>
+              <td>{{ d.unit }}</td>
+              <td>{{ d.spatialLevel }}</td>
+              <td>{{ d.year }}</td>
+              <td>{{ d.period }}</td>
+              <td>{{ d.areas }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-indicator-metadata [indicators]="indicators()" />
+  </details>
+</section>
