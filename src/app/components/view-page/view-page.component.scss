@@ -1,0 +1,54 @@
+.view-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.back {
+  margin: 0;
+}
+.back a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  font-size: 0.88rem;
+  color: var(--kommonitor-text);
+  text-decoration: none;
+}
+.back a:hover {
+  text-decoration: underline;
+}
+
+.loading {
+  color: var(--text-muted);
+}
+
+.unknown {
+  max-width: 44rem;
+}
+.unknown h1 {
+  font-size: 1.5rem;
+  margin: 0 0 0.75rem;
+}
+.unknown p {
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.edit-action {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+.edit-action a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: var(--kommonitor-text);
+  font-weight: 600;
+}

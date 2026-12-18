@@ -1,0 +1,22 @@
+<section class="no-access" role="alert">
+  @if (!auth.signedIn()) {
+    <h1>Für diesen Bereich müssen Sie angemeldet sein</h1>
+    <p>
+      Themenansichten zusammenstellen dürfen nur Personen aus der Fachredaktion. Melden Sie sich mit
+      Ihrem KomMonitor-Zugang an.
+    </p>
+    <p class="tools">
+      <button type="button" class="haupt" (click)="auth.signIn()">Anmelden</button>
+      <a class="knopf" routerLink="/">Zu den Themenansichten</a>
+    </p>
+  } @else {
+    <h1>Ihr Zugang reicht für diesen Bereich nicht</h1>
+    <p>
+      Sie sind als {{ auth.name() }} angemeldet, haben aber keine Rolle, die das Bearbeiten von
+      Themenansichten erlaubt. Ihre KomMonitor-Administration kann sie Ihnen zuweisen.
+    </p>
+    <p class="tools">
+      <a class="knopf" routerLink="/">Zu den Themenansichten</a>
+    </p>
+  }
+</section>

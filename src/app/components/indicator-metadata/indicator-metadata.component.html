@@ -1,0 +1,15 @@
+@for (entry of entries(); track entry.id) {
+  <details #metadataSection [attr.data-indicator-id]="entry.id">
+    <summary>Metadaten zu {{ entry.name }}</summary>
+    @if (entry.fields.length) {
+      <dl>
+        @for (field of entry.fields; track field.label) {
+          <dt>{{ field.label }}</dt>
+          <dd>{{ field.text }}</dd>
+        }
+      </dl>
+    } @else {
+      <p class="empty">Zu diesem Indikator wurden keine Metadaten geliefert.</p>
+    }
+  </details>
+}
