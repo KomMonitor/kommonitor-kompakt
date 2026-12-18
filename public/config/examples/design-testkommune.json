@@ -1,0 +1,33 @@
+{
+  "design": {
+    "name": "Stadtportal Datenblick",
+    "subtitle": "Regionale Entwicklungen gemeinsam verstehen",
+    "font": "humanist",
+    "logo": "kommonitor-logo.png",
+    "tokens": {
+      "primary": "#176b55",
+      "primaryText": "#12513f",
+      "surface": "#fffefa",
+      "background": "#f8f5ee",
+      "text": "#243127",
+      "mutedText": "#4d6054",
+      "border": "#ccd5c7",
+      "strongBorder": "#7a8c7c",
+      "accent": "#9a5b16",
+      "softSurface": "#e5eee5",
+      "insightSurface": "#f5ecd9"
+    },
+    "maps": {
+      "fallback": {
+        "classificationMethod": "QUANTILE",
+        "numClasses": 5,
+        "colorBrewerSchemeName": "OrRd"
+      },
+      "palettes": {
+        "Organisationsblau": {
+          "5": ["#eef4fa", "#c6d9ec", "#8eb5d8", "#4d85b4", "#24547d"]
+        }
+      }
+    }
+  }
+}
