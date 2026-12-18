@@ -1,0 +1,82 @@
+<figure>
+  @if (media.media; as reference) {
+    <app-central-image [reference]="reference" [viewId]="viewId" [altText]="media.altText" />
+  } @else {
+    @for (session of sessions; track session) {
+      @if (!source) {
+        <p class="media-state" role="status">
+          @if (media.source) {
+            Die Medienadresse ist ungültig. Bitte die verantwortliche Stelle um eine geeignete
+            Adresse bitten.
+          } @else {
+            Für diesen Hintergrund ist noch keine Medienadresse hinterlegt.
+          }
+        </p>
+      } @else {
+        @switch (media.kind ?? 'image') {
+          @case ('video') {
+            <video
+              controls
+              preload="metadata"
+              [src]="source"
+              aria-label="Hintergrundvideo"
+              (error)="failed = true"
+            >
+              @if (captionTrack.source(); as captionsSource) {
+                <track
+                  kind="captions"
+                  srclang="de"
+                  label="Deutsch"
+                  [src]="captionsSource"
+                  default
+                  (error)="captionTrack.failed.set(true)"
+                />
+              }
+            </video>
+            @if (failed) {
+              <p class="media-state" role="status">
+                Das Video kann nicht abgespielt werden. Die Datei ist nicht verfügbar oder das
+                Format wird nicht unterstützt. Bitte die Textalternative lesen oder die Quelle
+                öffnen.
+              </p>
+            }
+            @if (!captions || captionTrack.failed()) {
+              <p class="media-state" role="status">
+                Die Untertitel sind nicht verfügbar. Bitte die Textalternative lesen und die
+                verantwortliche Stelle informieren.
+              </p>
+            }
+          }
+          @case ('external') {
+            <p>Externer Inhalt</p>
+          }
+          @default {
+            @if (!failed) {
+              <img [src]="source" [alt]="media.altText" (error)="failed = true" />
+            } @else {
+              <p class="media-state" role="status">
+                Das Bild kann nicht geladen werden. Bitte die Quelle prüfen oder die verantwortliche
+                Stelle informieren.
+              </p>
+              <p>{{ media.altText }}</p>
+            }
+          }
+        }
+      }
+    }
+  }
+  <figcaption>{{ media.caption }}</figcaption>
+  @if (source && !media.media) {
+    <p>
+      <a [href]="source" target="_blank" rel="noopener noreferrer"
+        >Quelle in neuem Fenster öffnen</a
+      >
+    </p>
+  }
+  @if (media.kind === 'video' || media.kind === 'external') {
+    <div class="text-alternative">
+      <h3>Textalternative</h3>
+      <p>{{ media.altText || 'Eine Textalternative ist noch nicht hinterlegt.' }}</p>
+    </div>
+  }
+</figure>

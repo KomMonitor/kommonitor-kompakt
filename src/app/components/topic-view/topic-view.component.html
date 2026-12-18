@@ -1,0 +1,619 @@
+@if (designLoading()) {
+  <p role="status">Organisationsdesign wird geladen.</p>
+}
+@if (designIssue()) {
+  <p role="status">{{ designIssue() }} Der Installationsstandard wird angezeigt.</p>
+}
+<div class="topic-toolbar">
+  <div class="topic-navigation">
+    <ng-content select="[topicNavigation]" />
+  </div>
+  @if (!preview() || previewExport()) {
+    <div class="topic-tools" [class.preview-tools]="preview()">
+      <div class="topic-actions" role="group" aria-label="Aktionen zur Themenansicht">
+        @if (!preview()) {
+          <ng-content select="[topicEditAction]" />
+        }
+        @if (!preview() && view().published !== false) {
+          <button type="button" class="teilen" (click)="share()">Link teilen</button>
+        }
+        <app-pdf-export [source]="exportArticle" [state]="pdfState" [notes]="pdfNotes()" />
+        <ng-content select="[topicPreviewAction]" />
+        @if (!preview() && dataBasis().length) {
+          <!--
+            Link to the data sources at the bottom of the page and expand them
+            without duplicating the table.
+          -->
+          <button
+            type="button"
+            class="info"
+            (click)="showDataBasis()"
+            aria-description="Datengrundlage anzeigen"
+          >
+            <span class="zeichen" aria-hidden="true">i</span>
+            <span
+              >{{ dataBasis().length }}
+              {{ dataBasis().length === 1 ? 'Indikator' : 'Indikatoren' }}</span
+            >
+          </button>
+        }
+      </div>
+      <p class="share-status" role="status" aria-atomic="true">
+        @if (shared()) {
+          Link kopiert
+        }
+        @if (shareError(); as error) {
+          {{ error }}
+        }
+      </p>
+    </div>
+  }
+</div>
+<article #exportArticle class="view" [class.preview]="preview()" [attr.aria-busy]="loading()">
+  <div class="organization-brand">
+    @if (activeDesign().logo) {
+      <img data-organization-logo [src]="activeDesign().logo" alt="" width="80" height="48" />
+    }
+    <div>
+      <strong>{{ activeDesign().name }}</strong>
+      <p>{{ activeDesign().subtitle }}</p>
+    </div>
+  </div>
+  <header class="topic-header">
+    <div class="topic-heading">
+      @if (topicField()) {
+        <p class="field">{{ topicField() }}</p>
+      } @else if (preview()) {
+        <p class="field placeholder">Hier erscheint das Themenfeld</p>
+      }
+      @if (preview() && !view().question.trim()) {
+        <h1 class="placeholder">Hier erscheint Ihre Frage</h1>
+      } @else if (view().question.trim()) {
+        <h1>{{ view().question }}</h1>
+      }
+      @if (preview()) {
+        <!-- The overview teaser and categories, shown only while editing. -->
+        @if (view().teaser.trim()) {
+          <p class="teaser">{{ view().teaser }}</p>
+        } @else {
+          <p class="teaser placeholder">Hier erscheint die Kurzbeschreibung für die Übersicht</p>
+        }
+        @if (previewTags().length) {
+          <ul class="tags" aria-label="Lebenslagen und Alterskohorten">
+            @for (tag of previewTags(); track tag) {
+              <li>{{ tag }}</li>
+            }
+          </ul>
+        }
+      }
+      @if (lead(); as source) {
+        <p class="topic-context">
+          {{ source.spatialLevel.name }} / Datenstand {{ year() }} / {{ source.indicator.unit }}
+        </p>
+      }
+    </div>
+  </header>
+
+  @if (view().notice?.trim()) {
+    <p class="notice" role="note"><strong>Achtung:</strong> {{ view().notice }}</p>
+  }
+
+  @if (levelNotice(); as notice) {
+    <p class="notice level-notice" role="status">{{ notice }}</p>
+  }
+
+  @if (placesUnavailable().length) {
+    <p class="notice places-unavailable" role="status">
+      Folgende Standorte konnten nicht geladen werden oder sind nicht verfügbar. Die Hauptdaten
+      bleiben sichtbar.
+      {{ placesUnavailable().join(', ') }}
+    </p>
+  }
+
+  <p class="spatial-refresh-status" role="status" aria-atomic="true">
+    @if (loading() && lead()) {
+      Neue Raumebene wird geladen.
+    }
+  </p>
+
+  @if (!view().leadIndicator.trim() && !view().leadIndicatorId) {
+    @if (!preview()) {
+      <p class="loading ui-panel" role="status">
+        Wählen Sie einen Hauptindikator aus, um die Antwort mit Karte und Rangliste zu sehen.
+      </p>
+    }
+    @if (keyStatement() || preview()) {
+      <section class="key-statement">
+        <h2>Das Wichtigste in einem Satz</h2>
+        <p [class.placeholder]="!keyStatement().trim()">
+          {{
+            keyStatement().trim()
+              ? keyStatement()
+              : 'Hier erscheint die Kernaussage Ihrer Themenansicht.'
+          }}
+        </p>
+      </section>
+    }
+    @if (draftStructure().length) {
+      @if (preview()) {
+        <p class="structure-note">Vorschau ohne Daten</p>
+      }
+      <div class="content-grid" [class.analysis-pair]="analysisPair()">
+        @for (block of draftStructure(); track block.id) {
+          <div
+            class="content-cell"
+            [attr.data-layout-cell]="block.id"
+            [style.--block-span]="block.width"
+          >
+            @if (block.id === 'interpretation' || block.id === 'media') {
+              <ng-container
+                [ngTemplateOutlet]="block.id === 'media' ? mediaBlock : interpretationBlock"
+              />
+            } @else {
+              <section
+                class="block ui-panel structure-block"
+                [class.metrics-block]="block.id === 'glance'"
+                [attr.data-preview-block]="preview() ? block.id : null"
+                [attr.data-content-block]="preview() ? null : block.id"
+              >
+                <h2>{{ block.label }}</h2>
+                @if (!preview()) {
+                  <p role="status">{{ emptyMessages[block.id] }}</p>
+                } @else {
+                  @switch (block.id) {
+                    @case ('glance') {
+                      <p class="metrics-reference">Raumebene und Datenstand</p>
+                      <div class="tiles">
+                        @for (tile of emptyGlance; track tile.label) {
+                          <app-metric-tile
+                            [label]="tile.label"
+                            [value]="null"
+                            [kind]="tile.kind"
+                            [glance]="true"
+                            [preview]="true"
+                            [previewRating]="tile.rating"
+                            [sharedReference]="true"
+                          />
+                        }
+                      </div>
+                      <p class="note">
+                        „Deutlich über dem Mittel“ heißt hier: mindestens ein Viertel über dem
+                        Mittelwert.
+                      </p>
+                      @if (draftCompanions().length) {
+                        <h3 class="further">Weitere Zahlen dieser Ansicht</h3>
+                        <div class="tiles secondary">
+                          @for (companion of draftCompanions(); track companion.key) {
+                            <app-metric-tile
+                              [label]="companion.name"
+                              [value]="null"
+                              [unit]="companion.unit"
+                              kind="Ergänzender Indikator"
+                              [compact]="true"
+                              [glance]="true"
+                              [preview]="true"
+                            />
+                          }
+                        </div>
+                      }
+                    }
+                    @case ('map') {
+                      <app-map-structure />
+                    }
+                    @case ('comparison') {
+                      <app-ranking-structure />
+                    }
+                    @case ('trend') {
+                      <app-series-structure />
+                    }
+                  }
+                }
+              </section>
+            }
+          </div>
+        }
+      </div>
+    }
+  } @else if (error()) {
+    <p class="error ui-panel" role="alert">Die Daten konnten nicht geladen werden: {{ error() }}</p>
+  } @else if (!lead()) {
+    <div class="loading-layout">
+      <p class="visually-hidden" role="status">Themenansicht wird geladen.</p>
+      <ng-container [ngTemplateOutlet]="layoutSkeleton" />
+    </div>
+  } @else {
+    @if (keyStatement().trim() || preview()) {
+      <section class="key-statement">
+        <h2>Das Wichtigste in einem Satz</h2>
+        <p [class.placeholder]="!keyStatement().trim()">
+          {{
+            keyStatement().trim()
+              ? keyStatement()
+              : 'Hier erscheint die Kernaussage Ihrer Themenansicht.'
+          }}
+        </p>
+      </section>
+    }
+
+    @if (!hasRows() && mapConfigured()) {
+      <div class="data-selection" aria-label="Datenauswahl">
+        <app-map-choices
+          [compact]="true"
+          [levels]="levels()"
+          [currentLevel]="lead()?.spatialLevel?.name"
+          [choices]="choices()"
+          [shownId]="shownId()"
+          [indicatorExpanded]="indicatorChoiceExpanded()"
+          (indicatorExpandedChange)="indicatorChoiceExpanded.set($event)"
+          (levelChange)="chooseLevel($event)"
+          (indicatorChange)="chooseIndicator($event)"
+        />
+        <p role="status">
+          Für den gewählten Indikator liegen im gewählten Jahr keine Gebietswerte vor.
+        </p>
+        <button type="button" class="metadata-link" (click)="showDataBasis()">
+          Metadaten zum gewählten Indikator
+        </button>
+      </div>
+    }
+
+    <ng-template #mapBlock>
+      @if (hasRows()) {
+        <section data-content-block="map" class="block ui-panel map-block">
+          <h2>Räumliche Verteilung</h2>
+
+          <app-map-choices
+            [compact]="true"
+            [controls]="mapReady() && shown() ? 'levels' : 'all'"
+            [levels]="levels()"
+            [currentLevel]="lead()?.spatialLevel?.name"
+            [choices]="choices()"
+            [shownId]="shownId()"
+            [indicatorExpanded]="indicatorChoiceExpanded()"
+            (indicatorExpandedChange)="indicatorChoiceExpanded.set($event)"
+            (levelChange)="chooseLevel($event)"
+            (indicatorChange)="chooseIndicator($event)"
+          />
+
+          <div class="map-frame">
+            @if (mapReady() && shown(); as gezeigt) {
+              <app-map
+                [dataset]="gezeigt"
+                [year]="shownYear()"
+                [places]="shownId() === null ? places() : []"
+                [selectedAreaId]="selectedAreaId()"
+                (areaSelected)="selectArea($event)"
+              >
+                <app-info-hint [indicator]="gezeigt.indicator" (showAll)="showDataBasis($event)" />
+                <app-map-choices
+                  mapIndicatorChoice
+                  controls="indicators"
+                  [levels]="levels()"
+                  [choices]="choices()"
+                  [shownId]="shownId()"
+                  [indicatorExpanded]="indicatorChoiceExpanded()"
+                  (indicatorExpandedChange)="indicatorChoiceExpanded.set($event)"
+                  (indicatorChange)="chooseIndicator($event)"
+                />
+                @if (selectedArea(); as selected) {
+                  <section
+                    mapAreaDetails
+                    class="map-area-panel"
+                    aria-label="Ausgewähltes Gebiet"
+                    aria-live="polite"
+                  >
+                    <h3>Ausgewähltes Gebiet</h3>
+                    @if (selected.dataset.indicator.categories?.length) {
+                      <p>
+                        {{ selected.row.area.name }} -
+                        {{ selected.category ?? 'Kein eindeutiger Wert' }}
+                      </p>
+                      <p>{{ selected.dataset.indicator.name }}, Stand {{ selected.year }}</p>
+                    } @else {
+                      <app-metric-tile
+                        [label]="selected.row.area.name"
+                        [value]="selected.value"
+                        [unit]="selected.dataset.indicator.unit"
+                        [decimals]="selected.dataset.indicator.decimals"
+                        [kind]="selected.dataset.indicator.name"
+                        [spatialLevel]="selected.dataset.spatialLevel.name"
+                        [year]="selected.year"
+                        [compact]="true"
+                        ><app-info-hint
+                          [indicator]="selected.dataset.indicator"
+                          (showAll)="showDataBasis($event)"
+                      /></app-metric-tile>
+                    }
+                    <p>
+                      Die Gebietsauswahl gilt für Kennzahl und Zeitreihe. Die redaktionelle
+                      Einordnung bleibt unverändert.
+                    </p>
+                    <button type="button" (click)="selectArea(null)">
+                      Gebietsauswahl zurücksetzen
+                    </button>
+                  </section>
+                }
+              </app-map>
+            } @else if (mapError()) {
+              <div class="map-unavailable" role="status">
+                Kartengeometrie derzeit nicht verfügbar. Der Gebietsvergleich bleibt verfügbar.
+              </div>
+            } @else {
+              <div class="map-loading" role="status" aria-busy="true">
+                <div class="shimmer skeleton-map" aria-hidden="true"></div>
+                <span class="visually-hidden">Karte wird geladen.</span>
+              </div>
+            }
+          </div>
+        </section>
+      } @else {
+        <section data-content-block="map" class="block ui-panel map-block">
+          <h2>Räumliche Verteilung</h2>
+          <p role="status">{{ emptyMessages.map }}</p>
+        </section>
+      }
+    </ng-template>
+
+    <ng-template #glanceBlock>
+      @if (glance().length || companionFigures().length) {
+        <section
+          data-content-block="glance"
+          class="block ui-panel metrics-block"
+          role="region"
+          aria-label="Auf einen Blick"
+          tabindex="0"
+        >
+          <h2>Auf einen Blick</h2>
+          @if (glanceReference()) {
+            <p class="metrics-reference">{{ glanceReference() }}</p>
+          }
+          <!--
+            Show up to six figures for the lead indicator. Omit figures with
+            missing values or comparison years.
+          -->
+          @if (glance().length) {
+            <div class="tiles">
+              @for (k of glance(); track k.label) {
+                <app-metric-tile
+                  [label]="k.label"
+                  [value]="k.value"
+                  [unit]="k.unit"
+                  [decimals]="k.decimals"
+                  [kind]="k.kind"
+                  [spatialLevel]="k.spatialLevel"
+                  [year]="k.year"
+                  [thresholds]="k.thresholds"
+                  [sharedReference]="!!glanceReference()"
+                  [glance]="true"
+                  ><app-info-hint [indicator]="lead()?.indicator" (showAll)="showDataBasis($event)"
+                /></app-metric-tile>
+              }
+            </div>
+          }
+
+          @if (glance().length && !sortierend()) {
+            <p class="note">
+              „Deutlich über dem Mittel“ heißt hier: mindestens ein Viertel über dem Mittelwert.
+            </p>
+          }
+
+          @if (companionFigures().length) {
+            <!--
+              Group companion indicators separately so readers can distinguish
+              them from the figures for the lead indicator.
+            -->
+            @if (glance().length) {
+              <h3 class="further">Weitere Zahlen dieser Ansicht</h3>
+            }
+            <div class="tiles secondary">
+              @for (k of companionFigures(); track k.label) {
+                <app-metric-tile
+                  [label]="k.label"
+                  [value]="k.value"
+                  [unit]="k.unit"
+                  [decimals]="k.decimals"
+                  [kind]="k.kind"
+                  [spatialLevel]="k.spatialLevel"
+                  [year]="k.year"
+                  [compact]="glance().length > 0"
+                  [glance]="true"
+                  ><app-info-hint
+                    [indicator]="metadataById().get(k.indicatorId!)"
+                    (showAll)="showDataBasis($event)"
+                /></app-metric-tile>
+              }
+            </div>
+          }
+        </section>
+      } @else {
+        <section data-content-block="glance" class="block ui-panel metrics-block">
+          <h2>Auf einen Blick</h2>
+          <p role="status">{{ emptyMessages.glance }}</p>
+        </section>
+      }
+    </ng-template>
+
+    <ng-template #comparisonBlock>
+      @if (hasRows()) {
+        <section data-content-block="comparison" class="block ui-panel">
+          <h2>
+            @if (sortierend() && shownId() === null) {
+              Verteilung auf die Stufen
+            } @else {
+              Vergleich der Gebiete
+            }
+          </h2>
+          <!-- Use the same selection as the map above. -->
+          <app-ranking [dataset]="shown()!" [year]="shownYear()"
+            ><app-info-hint [indicator]="shown()?.indicator" (showAll)="showDataBasis($event)"
+          /></app-ranking>
+        </section>
+      } @else {
+        <section data-content-block="comparison" class="block ui-panel">
+          <h2>Vergleich der Gebiete</h2>
+          <p role="status">{{ emptyMessages.comparison }}</p>
+        </section>
+      }
+    </ng-template>
+
+    <ng-template #trendBlock>
+      <section data-content-block="trend" class="block ui-panel">
+        <h2>Entwicklung im Zeitverlauf</h2>
+        @if (trend(); as source) {
+          @if (source.label) {
+            <p>{{ source.label }}</p>
+          }
+          @if (source.dataset && source.dataset.rows[0]?.values?.length) {
+            <app-timeseries [dataset]="source.dataset" [areaId]="source.areaId!"
+              ><app-info-hint
+                [indicator]="source.dataset.indicator"
+                (showAll)="showDataBasis($event)"
+            /></app-timeseries>
+          } @else {
+            <p role="status">{{ source.message || emptyMessages.trend }}</p>
+          }
+        }
+      </section>
+    </ng-template>
+
+    <ng-template #methodBlock>
+      @if (methodText(); as rechenweg) {
+        <!--
+          Read the calculation method from the indicator metadata so it stays
+          current when the source changes, and show where it comes from.
+        -->
+        <section class="block method">
+          <h2>Wie wird das berechnet?</h2>
+          <blockquote>
+            <p>{{ rechenweg }}</p>
+            <footer>
+              Angabe der Datenquelle zum Indikator „{{ lead()!.indicator.name }}“, unverändert
+              übernommen
+              @if (lead()!.indicator.source; as q) {
+                aus: {{ q }}
+              }
+            </footer>
+          </blockquote>
+        </section>
+      }
+    </ng-template>
+
+    @if (contentBlocks().length) {
+      <div class="content-grid" [class.analysis-pair]="analysisPair()">
+        @for (block of contentBlocks(); track block.id) {
+          <div
+            class="content-cell"
+            [attr.data-layout-cell]="block.id"
+            [style.--block-span]="block.width"
+          >
+            @switch (block.id) {
+              @case ('map') {
+                <ng-container [ngTemplateOutlet]="mapBlock" />
+              }
+              @case ('glance') {
+                <ng-container [ngTemplateOutlet]="glanceBlock" />
+              }
+              @case ('comparison') {
+                <ng-container [ngTemplateOutlet]="comparisonBlock" />
+              }
+              @case ('trend') {
+                <ng-container [ngTemplateOutlet]="trendBlock" />
+              }
+              @case ('interpretation') {
+                <ng-container [ngTemplateOutlet]="interpretationBlock" />
+              }
+              @case ('media') {
+                <ng-container [ngTemplateOutlet]="mediaBlock" />
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+    <ng-container [ngTemplateOutlet]="methodBlock" />
+
+    @if (dataBasis().length) {
+      <app-data-basis [rows]="dataBasis()" [indicators]="metadataIndicators()" />
+    }
+
+    @if (view().owner.trim() || view().ownerMail.trim() || view().lastReviewed || dataSource) {
+      <footer class="provenance">
+        <dl>
+          @if (view().owner.trim() || view().ownerMail.trim()) {
+            <dt>Verantwortlich</dt>
+            <dd>
+              {{ view().owner }}
+              @if (view().owner.trim() && view().ownerMail.trim()) {
+                ·
+              }
+              {{ view().ownerMail }}
+            </dd>
+          }
+          @if (view().lastReviewed) {
+            <dt>Zuletzt geprüft</dt>
+            <dd>{{ formatDate(view().lastReviewed) }}</dd>
+          }
+          @if (dataSource) {
+            <dt>Quelle</dt>
+            <dd>{{ dataSource }}</dd>
+          }
+        </dl>
+      </footer>
+    }
+  }
+</article>
+
+<ng-template #layoutSkeleton>
+  <section class="key-statement" aria-hidden="true">
+    <h2>Das Wichtigste in einem Satz</h2>
+    <div class="shimmer skeleton-statement"></div>
+  </section>
+  <div class="content-grid" [class.analysis-pair]="analysisPair()" aria-hidden="true">
+    @for (block of loadingBlocks(); track block.id) {
+      <div
+        class="content-cell"
+        [style.--block-span]="block.width"
+        [attr.data-loading-block]="block.id"
+      >
+        <section class="block ui-panel skeleton-block">
+          <h2>{{ block.label }}</h2>
+          @if (block.id === 'map') {
+            <div class="shimmer skeleton-map-meta"></div>
+            <div class="shimmer skeleton-map"></div>
+          } @else {
+            <div class="shimmer skeleton-line"></div>
+            <div class="shimmer skeleton-body"></div>
+          }
+        </section>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #interpretationBlock>
+  <section data-content-block="interpretation" class="block interpretation">
+    <h2>Was bedeutet das?</h2>
+    @if (view().interpretation.trim()) {
+      <p>{{ view().interpretation }}</p>
+    } @else if (!view().caveat.trim()) {
+      <p role="status">Derzeit ist keine redaktionelle Einordnung vorhanden.</p>
+    }
+    @if (view().caveat.trim()) {
+      <div class="caveat-box">
+        <h3>Bitte beachten</h3>
+        <p>{{ view().caveat }}</p>
+      </div>
+    }
+  </section>
+</ng-template>
+
+<ng-template #mediaBlock>
+  <section data-content-block="media" class="block ui-panel">
+    <h2>Hintergrund</h2>
+    @if (view().media?.media || view().media?.source?.trim()) {
+      <app-topic-media [media]="view().media!" [viewId]="view().id" />
+    } @else {
+      <p role="status">Derzeit sind keine Hintergrundmedien vorhanden.</p>
+    }
+  </section>
+</ng-template>
