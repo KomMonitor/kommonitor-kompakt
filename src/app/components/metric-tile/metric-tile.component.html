@@ -1,0 +1,52 @@
+<figure
+  class="tile"
+  [class]="'level-' + assessment().level + (compact() ? ' compact' : '')"
+  [class.glance]="glance()"
+  role="group"
+  [attr.aria-label]="screenReaderText()"
+>
+  <figcaption class="label">
+    @if (label() === 'Gebietsmittelwert') {
+      <span>Gebiets<span class="compound-break" aria-hidden="true"></span>mittelwert</span>
+    } @else {
+      <span>{{ label() }}</span>
+    }
+    <ng-content select="app-info-hint" />
+  </figcaption>
+
+  <p class="value" aria-hidden="true">
+    <span class="number-big">{{ displayValue() }}</span>
+    @if (unit()) {
+      <span class="unit">{{ unit() }}</span>
+    }
+  </p>
+
+  @if (kind() || preview()) {
+    <p class="kind" aria-hidden="true">{{ kind() || '—' }}</p>
+  }
+
+  @if (assessment().range) {
+    <p class="rating" aria-hidden="true">
+      <span class="sign">{{ assessment().sign }}</span>
+      <span class="level-name">{{ assessment().text }}</span>
+      <span class="range">{{ assessment().range }}</span>
+    </p>
+  } @else if (preview() && previewRating()) {
+    <p class="rating" aria-hidden="true"><span class="range">Einordnung, falls festgelegt</span></p>
+  }
+
+  @if (!sharedReference() && (spatialLevel() || year() || preview())) {
+    <p class="reference" aria-hidden="true">
+      {{ spatialLevel() }}
+      @if (spatialLevel() && year()) {
+        ·
+      }
+      @if (year()) {
+        Stand {{ year() }}
+      }
+      @if (preview() && !spatialLevel() && !year()) {
+        Raumebene und Datenstand
+      }
+    </p>
+  }
+</figure>

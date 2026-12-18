@@ -1,0 +1,143 @@
+/* The selectors are direct children of the map block. */
+:host {
+  display: contents;
+}
+.level-choice,
+.indicator-choice {
+  max-width: 100%;
+}
+.level-single strong {
+  color: var(--kommonitor-text);
+}
+.level-choice {
+  margin: 0 0 1rem;
+  padding: 0 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.level-choice legend {
+  padding: 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.level-choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: 1.25rem;
+  cursor: pointer;
+}
+.level-choice .erlaeuterung,
+.indicator-choice .erlaeuterung {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  max-width: 58ch;
+}
+.level-single {
+  margin: 0 0 1rem;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 62ch;
+}
+.indicator-choice {
+  margin: 0 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.indicator-choice > summary {
+  min-height: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.8rem;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  list-style: revert;
+}
+.indicator-choice > summary .titel {
+  font-weight: 600;
+  font-size: 0.925rem;
+}
+.indicator-choice > summary .meta {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.indicator-choice > summary .abweichend {
+  font-size: 0.78rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.indicator-choice[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.indicator-choice fieldset {
+  margin: 0;
+  padding: 0.75rem 1rem 0.9rem;
+  border: 0;
+}
+.indicator-choice label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.25rem 0;
+  cursor: pointer;
+}
+.indicator-choice label .rolle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.indicator-choice label,
+.level-choice label {
+  min-height: 44px;
+  align-items: center;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.level-single > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.level-menu {
+  margin: -8px 0 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.level-menu > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.level-menu strong {
+  color: var(--kommonitor-text);
+}
+.level-menu .level-choice {
+  margin: 0 0 12px;
+}
+
+/* Only the projected map footer reaches the surrounding panel edges. */
+:host([mapIndicatorChoice]) .indicator-choice {
+  max-width: none;
+  margin-top: 1rem;
+  margin-inline: calc(-1 * var(--map-choice-inset, 0px));
+  border-inline: 0;
+  border-radius: 0;
+}

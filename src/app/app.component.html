@@ -1,0 +1,72 @@
+<a class="skip-link" href="#hauptinhalt" (click)="focusMainContent($event, hauptinhalt)">
+  Zum Hauptinhalt
+</a>
+<header class="header">
+  <a class="mark" routerLink="/">
+    <img
+      data-installation-logo
+      [src]="env.design.logo"
+      (error)="logoFallback($event)"
+      alt=""
+      width="36"
+      height="35"
+    />
+    <span>
+      <span class="name">{{ env.design.name }}</span>
+      <span class="unterzeile">{{ env.design.subtitle }}</span>
+    </span>
+  </a>
+
+  <nav class="account" aria-label="Anmeldung">
+    @if (auth.canEdit()) {
+      <a
+        class="editorial-button"
+        routerLink="/redaktion"
+        routerLinkActive="hier"
+        ariaCurrentWhenActive="page"
+      >
+        Ansichten verwalten
+      </a>
+    }
+
+    @if (canAdministerDesign()) {
+      <a
+        class="editorial-button"
+        routerLink="/einstellungen/design"
+        routerLinkActive="hier"
+        ariaCurrentWhenActive="page"
+        >Organisationsdesign</a
+      >
+    }
+    @if (auth.signedIn()) {
+      <span class="who">{{ auth.name() }}</span>
+      <button type="button" class="account-button" (click)="auth.signOut()">Abmelden</button>
+    } @else if (auth.logoutFailed()) {
+      <button type="button" class="account-button" (click)="auth.signOut()">
+        Abmeldung wiederholen
+      </button>
+    } @else {
+      <button type="button" class="account-button" (click)="auth.signIn()">Anmelden</button>
+    }
+    @if (auth.error(); as error) {
+      <span class="who" role="status">{{ error }}</span>
+    }
+  </nav>
+</header>
+
+<main #hauptinhalt id="hauptinhalt" tabindex="-1">
+  <router-outlet />
+</main>
+<footer class="build-info">
+  <details>
+    <summary>Buildstand und vorgesehene Produktadresse</summary>
+    @if (build.info; as info) {
+      <p>Quellstand {{ info.revision }} ({{ info.workingTree }})</p>
+      <p>Quellfingerabdruck SHA-256 {{ info.sourceDigest }}</p>
+    } @else {
+      <p>Buildstand nicht verfügbar.</p>
+    }
+    <p>Vorgesehene Produktadresse {{ env.intendedProductUrl }}</p>
+    <p>Diese Angaben bestätigen keine Veröffentlichung oder Backendverbindung.</p>
+  </details>
+</footer>
